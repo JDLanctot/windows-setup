@@ -1,5 +1,6 @@
 function Install-Rtk {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     $toolConfig = $script:Config.CliTools | Where-Object { $_.Name -eq "Rtk" }

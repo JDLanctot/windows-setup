@@ -2,8 +2,8 @@ Describe 'Installation environment diagnostics' {
     BeforeAll {
         . "$PSScriptRoot/../functions/Test/Test-Environment.ps1"
         $script:Config = @{ MinimumRequirements = @{
-            PSVersion = '7.0'; WindowsVersion = '10.0'; RequiredDiskSpaceGB = 10
-        } }
+                PSVersion = '7.0'; WindowsVersion = '10.0'; RequiredDiskSpaceGB = 10
+            } }
     }
 
     It 'reports available and required free space' {

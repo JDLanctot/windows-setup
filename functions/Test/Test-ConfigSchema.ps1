@@ -1,5 +1,6 @@
 function Test-ConfigSchema {
     [CmdletBinding()]
+    [OutputType([bool])]
     param(
         [Parameter(Mandatory = $true)]
         [hashtable]$Config
@@ -8,7 +9,7 @@ function Test-ConfigSchema {
     if (-not (Get-Variable -Name 'HELPERS_ROOT' -Scope Script -ErrorAction SilentlyContinue)) {
         throw "Module is not properly initialized. HELPERS_ROOT is not defined."
     }
-    
+
     try {
         $requiredSections = @(
             'Paths',
@@ -17,14 +18,14 @@ function Test-ConfigSchema {
             'InstallationProfiles',
             'MinimumRequirements'
         )
-        
+
         # Validate required sections
         foreach ($section in $requiredSections) {
             if (-not $Config.ContainsKey($section)) {
                 throw "Missing required config section: $section"
             }
         }
-        
+
         # Validate paths
         if ($Config.Paths) {
             foreach ($path in $Config.Paths.Keys) {
@@ -34,7 +35,7 @@ function Test-ConfigSchema {
                 }
             }
         }
-        
+
         # Validate installation profiles
         if ($Config.InstallationProfiles) {
             foreach ($profile in $Config.InstallationProfiles.Keys) {
@@ -44,7 +45,7 @@ function Test-ConfigSchema {
                 }
             }
         }
-        
+
         return $true
     }
     catch {

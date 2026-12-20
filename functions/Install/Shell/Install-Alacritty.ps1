@@ -1,18 +1,19 @@
 function Install-Alacritty {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     $installSpec = @{
-        Type        = "default"
-        Required    = $true
-        Name        = "alacritty"
-        PreInstall  = {
+        Type = "default"
+        Required = $true
+        Name = "alacritty"
+        PreInstall = {
             # Check if installed via MSI
             $msiPath = @(
                 "${env:ProgramFiles}\Alacritty\alacritty.exe",
                 "${env:LocalAppData}\Programs\Alacritty\alacritty.exe"
             )
-            
+
             foreach ($path in $msiPath) {
                 if (Test-Path $path) {
                     $alacrittyDir = Split-Path $path -Parent
@@ -29,9 +30,9 @@ function Install-Alacritty {
             }
             return $true
         }
-        Verify      = @{
+        Verify = @{
             Command = "alacritty"
-            Config  = @{
+            Config = @{
                 Path = "$env:USERPROFILE\AppData\Roaming\alacritty"
             }
         }

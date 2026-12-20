@@ -1,5 +1,6 @@
 function Get-VSCodeExecutablePath {
     [CmdletBinding()]
+    [OutputType([string])]
     param()
 
     $command = Get-Command -Name code -ErrorAction SilentlyContinue
@@ -33,6 +34,7 @@ function Get-VSCodeExecutablePath {
 
 function Get-SumatraPDFExecutablePath {
     [CmdletBinding()]
+    [OutputType([string])]
     param()
 
     $knownPaths = @(
@@ -51,6 +53,7 @@ function Get-SumatraPDFExecutablePath {
 
 function Set-KeyValueConfigLine {
     [CmdletBinding()]
+    [OutputType([void])]
     param(
         [Parameter(Mandatory = $true)]
         [string]$FilePath,
@@ -83,6 +86,7 @@ function Set-KeyValueConfigLine {
 
 function ConvertFrom-JsonC {
     [CmdletBinding()]
+    [OutputType([hashtable])]
     param(
         [Parameter(Mandatory = $true)]
         [string]$Content
@@ -109,6 +113,7 @@ function ConvertFrom-JsonC {
 
 function Install-Tectonic {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     try {
@@ -146,6 +151,7 @@ function Install-Tectonic {
 
 function Install-SumatraPDF {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     try {
@@ -168,6 +174,7 @@ function Install-SumatraPDF {
 
 function Install-VSCodeExtension {
     [CmdletBinding()]
+    [OutputType([bool])]
     param(
         [Parameter(Mandatory = $true)]
         [string]$ExtensionId
@@ -189,6 +196,7 @@ function Install-VSCodeExtension {
 
 function Set-VSCodeLatexSettings {
     [CmdletBinding()]
+    [OutputType([bool])]
     param(
         [Parameter(Mandatory = $true)]
         [string]$SumatraPath
@@ -236,6 +244,7 @@ function Set-VSCodeLatexSettings {
 
 function Set-SumatraPDFLatexSettings {
     [CmdletBinding()]
+    [OutputType([bool])]
     param(
         [Parameter(Mandatory = $true)]
         [string]$VSCodePath
@@ -254,6 +263,7 @@ function Set-SumatraPDFLatexSettings {
 
 function Install-VSCodeLatex {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     try {

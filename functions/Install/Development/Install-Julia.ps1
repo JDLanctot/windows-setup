@@ -1,12 +1,13 @@
 function Install-Julia {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     $installSpec = @{
-        Type     = "default"
+        Type = "default"
         Required = $false
-        Name     = "julia"
-        Verify   = @{
+        Name = "julia"
+        Verify = @{
             Command = "julia"
         }
     }

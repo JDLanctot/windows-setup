@@ -1,13 +1,14 @@
 function Install-VSCode {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     try {
         $installSpec = @{
-            Type     = "default"
+            Type = "default"
             Required = $true
-            Name     = "vscode"
-            Verify   = @{
+            Name = "vscode"
+            Verify = @{
                 Command = "code"
             }
         }

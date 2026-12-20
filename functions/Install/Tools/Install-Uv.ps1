@@ -1,5 +1,6 @@
 function Install-Uv {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     $toolConfig = $script:Config.CliTools | Where-Object { $_.Name -eq "Uv" }

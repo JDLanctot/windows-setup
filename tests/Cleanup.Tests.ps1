@@ -6,11 +6,11 @@ Describe 'Installer temporary file cleanup' {
         function Write-ColorOutput {}
         function Write-Log {}
         function Install-Component {
-            param($Name,$InstallSpec)
+            param([string]$Name, [hashtable]$InstallSpec)
             & $InstallSpec.CustomInstall
         }
         function Initialize-Dotfile { $true }
-        $script:CONFIG_PATHS = @{sample=@{}}
+        $script:CONFIG_PATHS = @{sample = @{} }
     }
     BeforeEach {
         $oldTemp = $env:TEMP
@@ -24,7 +24,7 @@ Describe 'Installer temporary file cleanup' {
     }
 
     It 'cleans up the font download and preserves other files (failure=<fail>)' -ForEach @(
-        @{fail=$false}, @{fail=$true}
+        @{fail = $false }, @{fail = $true }
     ) {
         $null = New-Item -ItemType Directory "$env:TEMP/JetBrainsMono"
         Set-Content "$env:TEMP/JetBrainsMono/keep" 'existing'
@@ -46,7 +46,7 @@ Describe 'Installer temporary file cleanup' {
     }
 
     It 'removes a complete or partial dotfiles clone (failure=<fail>)' -ForEach @(
-        @{fail=$false}, @{fail=$true}
+        @{fail = $false }, @{fail = $true }
     ) {
         function git {
             $clone = $args[-1]
@@ -59,9 +59,9 @@ Describe 'Installer temporary file cleanup' {
     }
 
     It 'propagates a required dotfile failure even if another copy succeeds' {
-        $script:CONFIG_PATHS = @{good=@{source='a'}; bad=@{source='b'}}
+        $script:CONFIG_PATHS = @{good = @{source = 'a' }; bad = @{source = 'b' } }
         function git { $null = New-Item -ItemType Directory $args[-1]; $global:LASTEXITCODE = 0 }
-        function Initialize-Dotfile { param($Name,$TempPath) $Name -eq 'good' }
+        function Initialize-Dotfile { param([string]$Name, [string]$TempPath) $Name -eq 'good' }
         Install-Dotfiles | Should -BeFalse
     }
 

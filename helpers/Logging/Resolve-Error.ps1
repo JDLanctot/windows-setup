@@ -1,5 +1,6 @@
 function Resolve-Error {
     [CmdletBinding()]
+    [OutputType([hashtable])]
     param(
         [Parameter(Mandatory = $true)]
         [System.Management.Automation.ErrorRecord]$ErrorRecord,
@@ -9,23 +10,23 @@ function Resolve-Error {
         [switch]$Critical,
         [switch]$Continue
     )
-    
+
     try {
         # Build detailed error message
         $errorDetails = @{
-            Component  = $ComponentName
-            Operation  = $Operation
-            Message    = $ErrorRecord.Exception.Message
-            Category   = $ErrorRecord.CategoryInfo.Category
+            Component = $ComponentName
+            Operation = $Operation
+            Message = $ErrorRecord.Exception.Message
+            Category = $ErrorRecord.CategoryInfo.Category
             StackTrace = $ErrorRecord.ScriptStackTrace
             LineNumber = $ErrorRecord.InvocationInfo.ScriptLineNumber
-            Command    = $ErrorRecord.InvocationInfo.MyCommand.Name
-            Timestamp  = Get-Date
+            Command = $ErrorRecord.InvocationInfo.MyCommand.Name
+            Timestamp = Get-Date
         }
 
         # Check for common errors and suggest recovery
         $recoverySteps = Get-ErrorRecoverySteps -ErrorRecord $ErrorRecord -ComponentName $ComponentName
-        
+
         # Log structured error
         Write-StructuredLog -Message "Error in $Operation" `
             -Level "ERROR" `
@@ -35,14 +36,14 @@ function Resolve-Error {
         # Handle critical errors
         if ($Critical) {
             Write-Log "CRITICAL ERROR: $($errorDetails.Message)" -Level "ERROR"
-            
+
             if ($recoverySteps) {
                 Write-Log "Suggested recovery:" -Level "INFO"
                 foreach ($step in $recoverySteps) {
                     Write-Log " - $step" -Level "INFO"
                 }
             }
-            
+
         }
         else {
             Write-Log "NON-CRITICAL ERROR: $($errorDetails.Message)" -Level "WARN"

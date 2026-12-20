@@ -1,25 +1,25 @@
 @{
-    RootModule         = 'WindowsSetup.psm1'
-    ModuleVersion      = '1.0.0'
-    GUID               = '31fc73d6-fc26-4670-b77a-4c7bcb60319c'
-    Author             = 'Jordi Lanctot'
-    Description        = 'Windows Development Environment Setup'
-    PowerShellVersion  = '7.0'
-    
+    RootModule = 'WindowsSetup.psm1'
+    ModuleVersion = '1.0.0'
+    GUID = '31fc73d6-fc26-4670-b77a-4c7bcb60319c'
+    Author = 'Jordi Lanctot'
+    Description = 'Windows Development Environment Setup'
+    PowerShellVersion = '7.0'
+
     # Prevent .psd1 files from being opened in notepad
-    FileList           = @(
+    FileList = @(
         'config\config.psd1'
     )
-    
-    PrivateData        = @{
+
+    PrivateData = @{
         PSData = @{
-            Tags       = @('windows', 'setup', 'development')
+            Tags = @('windows', 'setup', 'development')
             ProjectUri = 'https://github.com/jdlanctot/dotfiles'
         }
     }
-    
+
     # Updated function exports - removed old test functions
-    FunctionsToExport  = @(
+    FunctionsToExport = @(
         'Start-Installation',
         'Install-Chocolatey',
         'Install-Configuration',
@@ -61,15 +61,15 @@
         'Show-Summary',
         'Test-Environment'
     )
-    
+
     # Specify required modules
-    RequiredModules    = @()
-    
+    RequiredModules = @()
+
     # Specify file types that should be treated as data
-    TypesToProcess     = @()
-    FormatsToProcess   = @()
-    
+    TypesToProcess = @()
+    FormatsToProcess = @()
+
     # Specify configuration files
     RequiredAssemblies = @()
-    ScriptsToProcess   = @()
+    ScriptsToProcess = @()
 }

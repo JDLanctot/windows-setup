@@ -3,7 +3,7 @@ class InstallationState {
     [hashtable]$BackupPaths
     [datetime]$StartTime
     [string]$SessionId
-    
+
     InstallationState() {
         $this.Steps = @{}
         $this.BackupPaths = @{}

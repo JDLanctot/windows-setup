@@ -1,5 +1,6 @@
 
 function Invoke-SafeCommand {
+    [OutputType([object])]
     param(
         [Parameter(Mandatory = $true)]
         [scriptblock]$ScriptBlock,

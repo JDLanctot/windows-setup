@@ -1,5 +1,6 @@
 function Initialize-Dotfile {
     [CmdletBinding()]
+    [OutputType([bool])]
     param(
         [Parameter(Mandatory = $true)]
         [string]$Name,
@@ -15,7 +16,7 @@ function Initialize-Dotfile {
 
         $config = $script:CONFIG_PATHS[$Name]
         Write-Log "Processing config for $Name with target path $($config.target)" -Level "DEBUG"
-        
+
         $handler = $script:Config.ConfigurationHandlers[$config.handler ?? 'default']
         if (-not $handler) {
             throw "No configuration handler found for $Name"
@@ -42,13 +43,13 @@ function Initialize-Dotfile {
         }
 
         $success = $false
-        
+
         try {
             # Use file-specific copying if specified
             if ($handler.PostInstall.Files) {
                 Write-Log "Using file-specific copy for $Name" -Level "DEBUG"
                 $filesCopied = 0
-                
+
                 foreach ($file in $handler.PostInstall.Files) {
                     $sourceFile = $file.Source
                     $targetFile = $file.Target
@@ -63,7 +64,7 @@ function Initialize-Dotfile {
                     $targetFilePath = Join-Path $targetPath $targetFile
 
                     Write-Log "Processing file: $sourceFile -> $targetFile" -Level "DEBUG"
-                    
+
                     if (Test-Path $sourceFilePath) {
                         # Create target directory if it doesn't exist
                         $targetFileDir = Split-Path $targetFilePath -Parent
@@ -71,7 +72,7 @@ function Initialize-Dotfile {
                             Write-Log "Creating directory: $targetFileDir" -Level "INFO"
                             New-Item -ItemType Directory -Path $targetFileDir -Force | Out-Null
                         }
-                        
+
                         Copy-Item $sourceFilePath $targetFilePath -Force -ErrorAction Stop
                         Write-Log "Copied $sourceFile to $targetFilePath" -Level "INFO"
                         $filesCopied++
@@ -80,26 +81,26 @@ function Initialize-Dotfile {
                         Write-Log "Warning: Source file not found: $sourceFilePath" -Level "WARN"
                     }
                 }
-                
+
                 $success = ($filesCopied -eq $handler.PostInstall.Files.Count)
             }
             else {
                 # Default copy behavior
                 $copyMode = $handler.CopyMode ?? $config.type
                 Write-Log "Using copy mode: $copyMode for $Name" -Level "DEBUG"
-                
+
                 if ($copyMode -eq 'directory') {
                     # If target exists, remove it first
                     if (Test-Path $targetPath) {
                         Remove-Item $targetPath -Recurse -Force
                     }
-                    
+
                     # Ensure parent directory exists
                     $targetParent = Split-Path $targetPath -Parent
                     if (-not (Test-Path $targetParent)) {
                         New-Item -ItemType Directory -Path $targetParent -Force | Out-Null
                     }
-                    
+
                     Copy-Item $sourcePath $targetPath -Recurse -Force -ErrorAction Stop
                     if ($Name -eq 'nvim') {
                         $pluginDir = Join-Path $targetPath 'after/plugin'
@@ -115,7 +116,7 @@ function Initialize-Dotfile {
                     if (-not (Test-Path $targetParent)) {
                         New-Item -ItemType Directory -Path $targetParent -Force | Out-Null
                     }
-                    
+
                     Copy-Item $sourcePath $targetPath -Force -ErrorAction Stop
                     if ($Name -eq 'powershell') {
                         $helper = Join-Path $script:CONFIG_ROOT 'uv-profile.ps1'
@@ -126,7 +127,7 @@ function Initialize-Dotfile {
                     $success = $true
                 }
             }
-            
+
             # Verify the installation
             if ($success) {
                 # Basic verification - check if target exists

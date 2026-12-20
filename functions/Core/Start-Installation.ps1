@@ -1,5 +1,6 @@
 function Start-Installation {
     [CmdletBinding()]
+    [OutputType([hashtable], [bool])]
     param(
         [ValidateSet('Minimal', 'Standard', 'Full', 'DataScience', 'WebDevelopment', 'JuliaDevelopment', 'Custom')]
         [string]$InstallationType = 'Standard',
@@ -11,35 +12,35 @@ function Start-Installation {
         [string]$LogPath,
         [switch]$Initialize
     )
-    
+
     try {
         $script:Silent = $Silent
         if ($LogPath) { $script:SCRIPT_LOG_PATH = $LogPath }
-        
+
         if (-not $Silent) {
             Write-Host "`n" # Add initial spacing
         }
-        
+
         # Initialize installation state
         $initResult = Initialize-Installation -InstallationType $InstallationType -Force:$Force
         $configToUse = if ($script:Config) { $script:Config } else { $initResult.Config }
         if (-not $configToUse) { throw "No configuration available" }
-        
+
         # If Initialize switch is specified, just return the configuration
         if ($Initialize) {
             return @{
                 Config = $configToUse
             }
         }
-        
+
         # Initialize results tracking
         $results = @{
-            Pending         = @()
-            RebootRequired  = $false
-            Total           = 0
-            Successful      = [System.Collections.ArrayList]::new()
-            Failed          = [System.Collections.ArrayList]::new()
-            Skipped         = [System.Collections.ArrayList]::new()
+            Pending = @()
+            RebootRequired = $false
+            Total = 0
+            Successful = [System.Collections.ArrayList]::new()
+            Failed = [System.Collections.ArrayList]::new()
+            Skipped = [System.Collections.ArrayList]::new()
             ComponentStatus = @{}  # Initialize ComponentStatus
         }
 
@@ -48,46 +49,46 @@ function Start-Installation {
             if (-not $CustomComponents -or $CustomComponents.Count -eq 0) {
                 throw "Custom installation selected but no components specified"
             }
-            
+
             Write-Log "Processing custom installation with components: $($CustomComponents -join ', ')" -Level "INFO"
-            
+
             # Create all steps from all groups
             $allSteps = [System.Collections.ArrayList]::new()
-            
+
             # Process all installation groups to find components
             foreach ($groupName in $configToUse.InstallationGroups.Keys) {
                 $group = $configToUse.InstallationGroups[$groupName]
                 if (-not $group) { continue }
-                
+
                 foreach ($step in $group.Steps) {
                     if (-not $step.Name) { continue }
-                    
+
                     # Include if required or specifically selected
                     if (($group.Required -and $step.Required) -or $CustomComponents -contains $step.Name) {
                         $componentSpec = @{
-                            Name     = $step.Name
+                            Name = $step.Name
                             Function = $step.Function
-                            Group    = $groupName
-                            Order    = $group.Order
+                            Group = $groupName
+                            Order = $group.Order
                             Required = $step.Required -eq $true
                         }
-                        
+
                         [void]$allSteps.Add($componentSpec)
                     }
                 }
             }
-            
+
             # Add special component "Dotfiles" if selected
             if ($CustomComponents -contains "Dotfiles") {
                 [void]$allSteps.Add(@{
-                    Name     = "Dotfiles"
-                    Function = "Install-Dotfiles"
-                    Group    = "Core"
-                    Order    = 99
-                    Required = $false
-                })
+                        Name = "Dotfiles"
+                        Function = "Install-Dotfiles"
+                        Group = "Core"
+                        Order = 99
+                        Required = $false
+                    })
             }
-            
+
 
         }
         else {
@@ -97,12 +98,12 @@ function Start-Installation {
 
             # Get all available groups for this profile
             $availableGroups = @()
-            
+
             # Add groups from the profile
             if ($thisProfile.Groups) {
                 $availableGroups += $thisProfile.Groups
             }
-            
+
             # Add inherited groups
             if ($thisProfile.InheritFrom) {
                 $baseProfile = $configToUse.InstallationProfiles[$thisProfile.InheritFrom]
@@ -110,7 +111,7 @@ function Start-Installation {
                     $availableGroups += $baseProfile.Groups
                 }
             }
-            
+
             # Remove duplicates
             $availableGroups = $availableGroups | Select-Object -Unique
 
@@ -125,7 +126,7 @@ function Start-Installation {
                 Write-Host "║ You'll be prompted to select which components to install.       ║"
                 Write-Host "║ Required components will be installed automatically.            ║"
                 Write-Host "╚════════════════════════════════════════════════════════════════╝"
-                
+
                 $selectedComponents = Select-InstallationComponents -ProfileName $InstallationType -Config $configToUse
                 if ($selectedComponents.Count -eq 0) {
                     Write-ColorOutput "No components selected. Installation cancelled." "Warning"
@@ -135,44 +136,44 @@ function Start-Installation {
 
             # Get all steps from groups
             $allSteps = [System.Collections.ArrayList]::new()
-            
+
             # Add group-based installations
             foreach ($groupName in $availableGroups) {
                 $group = $configToUse.InstallationGroups[$groupName]
-                if (-not $group) { 
+                if (-not $group) {
                     Write-Log "Group not found in configuration: $groupName" -Level "WARN"
-                    continue 
+                    continue
                 }
-                
+
                 Write-Log "Processing group: $groupName with $($group.Steps.Count) steps" -Level "DEBUG"
-                
+
                 foreach ($step in $group.Steps) {
                     if (-not $step.Name) {
                         Write-Log "Step without a name found in group $groupName" -Level "WARN"
                         continue
                     }
-                    
+
                     Write-Log "Processing step: $($step.Name) from group $groupName" -Level "DEBUG"
-                    
+
                     $componentSpec = @{
-                        Name        = $step.Name
-                        Function    = $step.Function
-                        Group       = $groupName
-                        Order       = $group.Order
-                        Required    = $step.Required -eq $true
+                        Name = $step.Name
+                        Function = $step.Function
+                        Group = $groupName
+                        Order = $group.Order
+                        Required = $step.Required -eq $true
                     }
-                    
+
                     # Make all components required if profile specifies it
                     if ($thisProfile.MakeAllRequired) {
                         $componentSpec.Required = $true
                     }
-                    
+
                     # If interactive and component not selected, skip
                     if ($Interactive -and $step.Name -notin $selectedComponents -and -not $step.Required) {
                         Write-Log "Skipping step $($step.Name) (not selected)" -Level "DEBUG"
                         continue
                     }
-                    
+
                     [void]$allSteps.Add($componentSpec)
                     Write-Log "Added step: $($step.Name)" -Level "DEBUG"
                 }
@@ -181,21 +182,21 @@ function Start-Installation {
             # Add additional steps from profile
             if ($thisProfile.AdditionalSteps) {
                 Write-Log "Processing additional steps from profile" -Level "DEBUG"
-                
-                foreach($step in $thisProfile.AdditionalSteps) {
+
+                foreach ($step in $thisProfile.AdditionalSteps) {
                     if (-not $step.Name) {
                         Write-Log "Additional step without a name found" -Level "WARN"
                         continue
                     }
-                    
+
                     Write-Log "Processing additional step: $($step.Name)" -Level "DEBUG"
-                    
+
                     # Skip if interactive and not selected
                     if ($Interactive -and $step.Name -notin $selectedComponents -and -not $step.Required) {
                         Write-Log "Skipping additional step $($step.Name) (not selected)" -Level "DEBUG"
                         continue
                     }
-                    
+
                     [void]$allSteps.Add(@{ Name = $step.Name; Function = $step.Function; Required = $step.Required; Group = 'Additional'; Order = 99 })
                     Write-Log "Added additional step: $($step.Name)" -Level "DEBUG"
                 }
@@ -206,14 +207,14 @@ function Start-Installation {
         # Preserve declaration order within groups and run each installer once.
         $seen = @{}
         $orderedSteps = @(foreach ($step in ($allSteps | Sort-Object { $_.Order } -Stable)) {
-            if ($seen.ContainsKey($step.Function)) {
-                $seen[$step.Function].Required = $seen[$step.Function].Required -or $step.Required
-            }
-            else {
-                $seen[$step.Function] = $step
-                $step
-            }
-        })
+                if ($seen.ContainsKey($step.Function)) {
+                    $seen[$step.Function].Required = $seen[$step.Function].Required -or $step.Required
+                }
+                else {
+                    $seen[$step.Function] = $step
+                    $step
+                }
+            })
         $results.Total = $orderedSteps.Count
 
         # In Start-Installation function
@@ -232,25 +233,25 @@ function Start-Installation {
 
         # The rest of the function remains the same but with more robust error handling
         # and logging to help diagnose issues...
-        
+
         # Serial processing (simplified for clarity)
         $current = 0
-        
+
         foreach ($step in $orderedSteps) {
             # Skip null steps
             if (-not $step) {
                 Write-Log "Null step encountered in processing" -Level "WARN"
                 continue
             }
-            
+
             $current++
             $stepName = $step.Name
-            
+
             Write-Log "Processing step $current of $($orderedSteps.Count): $stepName" -Level "INFO"
-            
+
             # Display progress
             Write-ColorOutput "[$current/$($results.Total)] Processing: $stepName" "Status"
-            
+
             # Update progress before installation
             if ($useProgressUI -and $progressUI) {
                 # Create a safe copy of the status
@@ -258,10 +259,10 @@ function Start-Installation {
                 foreach ($key in $results.ComponentStatus.Keys) {
                     $currentStatus[$key] = $results.ComponentStatus[$key]
                 }
-                
+
                 # Set current step status
                 $currentStatus[$stepName] = "Installing"
-                
+
                 try {
                     $progressUI.Show(
                         "Installing $($step.Group) Components",
@@ -280,11 +281,11 @@ function Start-Installation {
                     -Status "Processing: $stepName" `
                     -PercentComplete ($current / [Math]::Max(1, $results.Total) * 100)
             }
-            
+
             # Check dependencies
             $canInstall = $true
             $dependency = $configToUse.Dependencies[$stepName]
-            
+
             if ($dependency -and $dependency.Requires) {
                 foreach ($requiredComp in $dependency.Requires) {
                     if (-not (Test-InstallationState $requiredComp)) {
@@ -294,7 +295,7 @@ function Start-Installation {
                     }
                 }
             }
-            
+
             if (-not $canInstall) {
                 if ($step.Required) { throw "Missing dependency $requiredComp for $stepName" }
                 Write-ColorOutput "Skipping $stepName due to missing dependencies" "Warning"
@@ -302,25 +303,25 @@ function Start-Installation {
                 $results.ComponentStatus[$stepName] = "Skipped"
                 continue
             }
-            
+
             # Get correct function name
             $functionName = if ($step.Function) {
                 $step.Function
             } else {
                 "Install-$stepName"
             }
-            
+
             Write-Log "Calling function: $functionName" -Level "DEBUG"
-            
+
             try {
                 # Check if function exists
                 if (-not (Get-Command $functionName -ErrorAction SilentlyContinue)) {
                     throw "Installation function $functionName not found"
                 }
-                
+
                 # Execute the installation function
                 $installResult = @(& $functionName) | Select-Object -Last 1
-                
+
                 # Update results
                 if ($installResult -is [bool] -and $installResult) {
                     [void]$results.Successful.Add($stepName)
@@ -341,13 +342,13 @@ function Start-Installation {
                 Write-ColorOutput "Failed to install ${stepName}: $_" "Error"
                 [void]$results.Failed.Add($stepName)
                 $results.ComponentStatus[$stepName] = "Failed"
-                
+
                 # If component is required, stop installation
                 if ($step.Required) {
                     throw
                 }
             }
-            
+
             # Update progress after installation
             if ($useProgressUI -and $progressUI) {
                 try {
@@ -387,8 +388,8 @@ function Start-Installation {
 
 # Helper function to process individual installation steps
 function Install-ComponentStep {
-    param($Step, [switch]$Force)
-    
+    param([object]$Step, [switch]$Force)
+
     try {
         if (-not $Force -and (Test-InstallationState $Step.Name)) {
             Write-Log "$($Step.Name) is already installed" -Level "INFO"
@@ -397,21 +398,21 @@ function Install-ComponentStep {
                 Success = $false  # False here indicates "no changes needed"
             }
         }
-        
+
         # Get correct function name from step
         $functionName = if ($Step.Function) {
             $Step.Function
         } else {
             "Install-$($Step.Name)"
         }
-        
+
         # Check if function exists
         if (-not (Get-Command $functionName -ErrorAction SilentlyContinue)) {
             throw "Installation function $functionName not found"
         }
-        
+
         $result = & $functionName
-        
+
         return @{
             Name = $Step.Name
             Success = $result
@@ -420,7 +421,7 @@ function Install-ComponentStep {
     catch {
         Write-Log "Failed to execute $($Step.Name): $_" -Level "ERROR"
         if ($Step.Required -and -not $Force) { throw }
-        
+
         return @{
             Name = $Step.Name
             Success = $null  # Null indicates error
@@ -430,15 +431,15 @@ function Install-ComponentStep {
 
 # Helper function to update results
 function Update-Results {
-    param($Results, $Step, $Success)
-    
+    param([hashtable]$Results, [object]$Step, [bool]$Success)
+
     if ($Success -eq $true) {
         [void]$Results.Successful.Add($Step.Name)
         $Results.ComponentStatus[$Step.Name] = "Installed"
     }
     elseif ($Success -eq $false) {
         [void]$Results.Skipped.Add($Step.Name)
-        $Results.ComponentStatus[$Step.Name] = "Skipped" 
+        $Results.ComponentStatus[$Step.Name] = "Skipped"
     }
     else {
         [void]$Results.Failed.Add($Step.Name)
@@ -448,8 +449,8 @@ function Update-Results {
 
 # Helper function to show installation summary
 function Show-InstallationSummary {
-    param($Results, $InstallationType)
-    
+    param([hashtable]$Results, [string]$InstallationType)
+
     Write-Host "`n╔════════════════════════════════════════════════════════════════╗"
     Write-Host "║                      Installation Summary                       ║"
     Write-Host "╠════════════════════════════════════════════════════════════════╣"

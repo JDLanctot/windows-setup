@@ -1,31 +1,32 @@
 function Initialize-Configuration {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
-    
+
     Write-Log "Loading configuration..." -Level "INFO"
-    
+
     try {
         $configPath = Join-Path $script:CONFIG_ROOT "config.psd1"
-        
+
         # Import and validate configuration
         if (-not (Test-Path $configPath)) {
             throw "Configuration file not found at: $configPath"
         }
-        
+
         $loadedConfig = Import-PowerShellDataFile -Path $configPath -ErrorAction Stop
-        
+
         # Replace placeholders with actual values
         $replacements = @{
-            '{USERPROFILE}'  = $env:USERPROFILE
+            '{USERPROFILE}' = $env:USERPROFILE
             '{ProgramFiles}' = $env:ProgramFiles
             '{LocalAppData}' = $env:LOCALAPPDATA
-            '{AppData}'      = $env:APPDATA
+            '{AppData}' = $env:APPDATA
         }
 
         # Function to recursively process hashtables and arrays
         function Update-ConfigValues {
-            param($InputObject)
-            
+            param([object]$InputObject)
+
             if ($null -eq $InputObject) {
                 return $null
             }
@@ -37,7 +38,7 @@ function Initialize-Configuration {
                 return $newHash
             }
             elseif ($InputObject -is [System.Collections.IList]) {
-                return ,@($InputObject | ForEach-Object { Update-ConfigValues $_ })
+                return , @($InputObject | ForEach-Object { Update-ConfigValues $_ })
             }
             elseif ($InputObject -is [string]) {
                 $result = $InputObject
@@ -105,11 +106,11 @@ function Initialize-Configuration {
         $processedPaths = @{}
         foreach ($key in $loadedConfig.Paths.Keys) {
             $pathConfig = $loadedConfig.Paths[$key]
-            
+
             # Check required fields
-            if (-not $pathConfig.ContainsKey('source') -or 
-                -not $pathConfig.ContainsKey('target') -or 
-                -not $pathConfig.ContainsKey('type') -or 
+            if (-not $pathConfig.ContainsKey('source') -or
+                -not $pathConfig.ContainsKey('target') -or
+                -not $pathConfig.ContainsKey('type') -or
                 -not $pathConfig.ContainsKey('handler')) {
                 throw "Invalid path configuration for: $key. Missing required fields (source, target, type, or handler)"
             }
@@ -134,11 +135,11 @@ function Initialize-Configuration {
             }
 
             $processedPaths[$key] = @{
-                'source'      = $pathConfig.source
-                'bundled'     = [bool]$pathConfig.bundled
-                'target'      = $targetPath
-                'type'        = $pathConfig.type
-                'handler'     = $pathConfig.handler
+                'source' = $pathConfig.source
+                'bundled' = [bool]$pathConfig.bundled
+                'target' = $targetPath
+                'type' = $pathConfig.type
+                'handler' = $pathConfig.handler
                 'colorscheme' = $pathConfig.colorscheme
             }
         }
@@ -161,7 +162,7 @@ function Initialize-Configuration {
                     elseif ($baseProfile.Groups) {
                         $thisProfile.Groups = $baseProfile.Groups
                     }
-                    
+
                     $thisProfile.AdditionalSteps = @(
                         $baseProfile['AdditionalSteps'] | Where-Object { $_ }
                         $thisProfile['AdditionalSteps'] | Where-Object { $_ }
@@ -172,14 +173,14 @@ function Initialize-Configuration {
 
         # Set global config paths so they're accessible to other functions
         $script:CONFIG_PATHS = $loadedConfig.Paths
-        
+
         # Store configuration globally
         $script:Config = $loadedConfig
-        
+
         if (-not $script:Silent) {
             Write-Log "Configuration loaded successfully" -Level "SUCCESS"
         }
-        
+
         return $true
     }
     catch {

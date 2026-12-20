@@ -1,5 +1,6 @@
 function Install-ClaudeCli {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     if (Get-Command -Name claude -ErrorAction SilentlyContinue) {

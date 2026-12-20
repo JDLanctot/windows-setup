@@ -3,14 +3,14 @@ function Merge-Hashtables {
         [hashtable]$Default,
         [hashtable]$Custom
     )
-    
+
     $result = @{}
-    
+
     # Copy all default values
     $Default.Keys | ForEach-Object {
         $result[$_] = $Default[$_]
     }
-    
+
     # Override/merge with custom values
     $Custom.Keys | ForEach-Object {
         $key = $_
@@ -21,6 +21,6 @@ function Merge-Hashtables {
             $result[$key] = $Custom[$key]
         }
     }
-    
+
     return $result
 }

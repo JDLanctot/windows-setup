@@ -1,25 +1,26 @@
 function Install-PNPM {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     try {
         Write-ColorOutput "Installing PNPM..." "Status"
-        
+
         # Ensure Node.js is installed first
         if (-not (Get-Command -Name node -ErrorAction SilentlyContinue)) {
             Write-ColorOutput "Node.js is required for PNPM installation" "Error"
             return $false
         }
-        
+
         # Check if already installed
         if (Get-Command -Name pnpm -ErrorAction SilentlyContinue) {
             Write-ColorOutput "PNPM is already installed" "Status"
             return $true
         }
-        
+
         # Install pnpm globally using npm
         npm install -g pnpm
-        
+
         # Verify installation
         if (Get-Command -Name pnpm -ErrorAction SilentlyContinue) {
             Write-ColorOutput "PNPM installed successfully" "Success"

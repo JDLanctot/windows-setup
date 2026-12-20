@@ -1,5 +1,6 @@
 function Install-Firefox {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     try {

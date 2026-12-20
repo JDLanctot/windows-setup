@@ -1,5 +1,6 @@
 function Install-OpenCode {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     $toolConfig = $script:Config.CliTools | Where-Object { $_.Name -eq "OpenCode" }

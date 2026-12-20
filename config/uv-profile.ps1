@@ -9,6 +9,7 @@ function ca {
     . $activate
 }
 function caz {
+    [OutputType([void])]
     param([Parameter(Mandatory)][string]$envName)
     z $envName
     ca

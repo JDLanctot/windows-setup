@@ -11,7 +11,7 @@ function Test-SystemRequirements {
 
     $checks = @(
         @{
-            Name  = "PowerShell Version"
+            Name = "PowerShell Version"
             Check = {
                 $currentVersion = $PSVersionTable.PSVersion
                 $requiredVersion = [Version]$config.MinimumRequirements.PSVersion
@@ -25,7 +25,7 @@ function Test-SystemRequirements {
             }
         }
         @{
-            Name  = "Windows Version"
+            Name = "Windows Version"
             Check = {
                 $osVersion = [System.Environment]::OSVersion.Version
                 $requiredVersion = [Version]$config.MinimumRequirements.WindowsVersion
@@ -38,7 +38,7 @@ function Test-SystemRequirements {
             }
         }
         @{
-            Name  = "Available Disk Space"
+            Name = "Available Disk Space"
             Check = {
                 $systemDrive = $env:SystemDrive[0]
                 $freeSpace = (Get-PSDrive $systemDrive).Free / 1GB
@@ -51,7 +51,7 @@ function Test-SystemRequirements {
             }
         }
         @{
-            Name  = "Administrator Privileges"
+            Name = "Administrator Privileges"
             Check = {
                 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
                 Write-Log "Running with administrator privileges: $isAdmin" -Level "INFO"
@@ -63,7 +63,7 @@ function Test-SystemRequirements {
             }
         }
         @{
-            Name  = "Internet Connectivity"
+            Name = "Internet Connectivity"
             Check = {
                 $testConnection = Test-NetConnection -ComputerName "github.com" -Port 443 -WarningAction SilentlyContinue
                 Write-Log "Internet connectivity to GitHub: $($testConnection.TcpTestSucceeded)" -Level "INFO"
@@ -75,7 +75,7 @@ function Test-SystemRequirements {
             }
         }
         @{
-            Name  = "TLS 1.2 Support"
+            Name = "TLS 1.2 Support"
             Check = {
                 $currentProtocol = [System.Net.ServicePointManager]::SecurityProtocol
                 Write-Log "Current security protocol: $currentProtocol" -Level "INFO"
@@ -88,7 +88,7 @@ function Test-SystemRequirements {
             }
         }
         @{
-            Name  = "PowerShell Script Execution Policy"
+            Name = "PowerShell Script Execution Policy"
             Check = {
                 $executionPolicy = Get-ExecutionPolicy
                 Write-Log "Current execution policy: $executionPolicy" -Level "INFO"

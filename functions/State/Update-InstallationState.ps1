@@ -1,5 +1,6 @@
 function Update-InstallationState {
     [CmdletBinding()]
+    [OutputType([bool])]
     param(
         [Parameter(Mandatory = $true)]
         [string]$ComponentName,
@@ -7,10 +8,10 @@ function Update-InstallationState {
         [bool]$Required = $false,
         [hashtable]$AdditionalData
     )
-    
+
     try {
         $stateManager = [StateManager]::GetInstance()
-        
+
         if (-not $InstallSpec) {
             $InstallSpec = @{
                 Required = $Required
@@ -29,7 +30,7 @@ function Update-InstallationState {
             Write-Log "Successfully updated installation state for $ComponentName" -Level "SUCCESS"
             return $true
         }
-        
+
         throw "Failed to update installation state"
     }
     catch {

@@ -1,25 +1,25 @@
 @{
-    InstallationSteps     = @{
-        'default'    = @{
+    InstallationSteps = @{
+        'default' = @{
             PackageManager = 'choco'
-            PathRefresh    = $true
-            Verification   = 'command'
+            PathRefresh = $true
+            Verification = 'command'
         }
-        'winget'     = @{
+        'winget' = @{
             PackageManager = 'winget'
-            PathRefresh    = $true
-            Verification   = 'command'
+            PathRefresh = $true
+            Verification = 'command'
         }
         'npm-global' = @{
             PackageManager = 'npm'
-            InstallArgs    = @('-g')
-            PathRefresh    = $true
-            Verification   = 'command'
+            InstallArgs = @('-g')
+            PathRefresh = $true
+            Verification = 'command'
         }
-        'custom'     = @{
+        'custom' = @{
             PackageManager = 'custom'
             Verification = 'custom'
-            PathRefresh  = $false
+            PathRefresh = $false
         }
     }
 
@@ -32,163 +32,163 @@
                 )
             }
         }
-        'neovim'    = @{
-            CopyMode   = 'directory'
+        'neovim' = @{
+            CopyMode = 'directory'
         }
         'directory' = @{
-            CopyMode   = 'directory'
+            CopyMode = 'directory'
         }
-        'default'   = @{
-            CopyMode   = 'file'
+        'default' = @{
+            CopyMode = 'file'
         }
     }
 
-    Paths                 = @{
-        'nvim'       = @{
-            'source'  = '.config\nvim'
-            'target'  = 'nvim'
-            'type'    = 'directory'
+    Paths = @{
+        'nvim' = @{
+            'source' = '.config\nvim'
+            'target' = 'nvim'
+            'type' = 'directory'
             'handler' = 'neovim'
         }
-        'bat'        = @{
-            'source'  = '.config\bat\config'
-            'target'  = 'bat\config'
-            'type'    = 'file'
+        'bat' = @{
+            'source' = '.config\bat\config'
+            'target' = 'bat\config'
+            'type' = 'file'
             'handler' = 'default'
         }
-        'julia'      = @{
-            'source'  = '.julia\config\startup.jl'
-            'target'  = '.julia\config\startup.jl'
-            'type'    = 'file'
+        'julia' = @{
+            'source' = '.julia\config\startup.jl'
+            'target' = '.julia\config\startup.jl'
+            'type' = 'file'
             'handler' = 'default'
         }
         'powershell' = @{
-            'source'  = '.windows\powershell\profile.ps1'
-            'target'  = 'profile.ps1'
-            'type'    = 'file'
+            'source' = '.windows\powershell\profile.ps1'
+            'target' = 'profile.ps1'
+            'type' = 'file'
             'handler' = 'default'
         }
-        'starship'   = @{
-            'source'  = '.config\starship.toml'
-            'target'  = '.starship\starship.toml'
-            'type'    = 'file'
+        'starship' = @{
+            'source' = '.config\starship.toml'
+            'target' = '.starship\starship.toml'
+            'type' = 'file'
             'handler' = 'default'
         }
-        'alacritty'  = @{
-            'source'      = '.config\alacritty'
-            'target'      = 'AppData\Roaming\alacritty'
-            'type'        = 'file'
-            'handler'     = 'alacritty'
+        'alacritty' = @{
+            'source' = '.config\alacritty'
+            'target' = 'AppData\Roaming\alacritty'
+            'type' = 'file'
+            'handler' = 'alacritty'
             'colorscheme' = 'rose-pine-moon'
         }
-        'glazewm'    = @{
-            'source'  = '.windows\.glzr\glazewm\config.yaml'
-            'target'  = '.glzr\glazewm\config.yaml'
-            'type'    = 'file'
+        'glazewm' = @{
+            'source' = '.windows\.glzr\glazewm\config.yaml'
+            'target' = '.glzr\glazewm\config.yaml'
+            'type' = 'file'
             'handler' = 'default'
         }
         'flowlauncher' = @{
             'bundled' = $true
-            'source'  = 'flow-launcher\rosepine.xaml'
-            'target'  = 'FlowLauncher\Themes\rosepine.xaml'
-            'type'    = 'file'
+            'source' = 'flow-launcher\rosepine.xaml'
+            'target' = 'FlowLauncher\Themes\rosepine.xaml'
+            'type' = 'file'
             'handler' = 'default'
         }
     }
 
 
-    Programs              = @(
+    Programs = @(
         @{
-            Name        = "Git"
+            Name = "Git"
             InstallSpec = @{
-                Type        = "default"
-                Required    = $true
-                Alias       = "git"
+                Type = "default"
+                Required = $true
+                Alias = "git"
                 PostInstall = @{
-                    PathAdd     = '{ProgramFiles}\Git\cmd'
+                    PathAdd = '{ProgramFiles}\Git\cmd'
                     ConfigCheck = "git config --global user.email"
                 }
-                Verify      = @{
+                Verify = @{
                     Command = "git"
-                    Config  = @{
+                    Config = @{
                         Check = "git config --global user.email"
                     }
                 }
             }
         }
         @{
-            Name        = "Powershell"
+            Name = "Powershell"
             InstallSpec = @{
-                Type     = "default"
+                Type = "default"
                 Required = $true
-                Alias    = "pwsh"
-                Verify   = @{
+                Alias = "pwsh"
+                Verify = @{
                     Command = "pwsh"
                 }
             }
         }
         @{
-            Name        = "Starship"
+            Name = "Starship"
             InstallSpec = @{
-                Type     = "default"
+                Type = "default"
                 Required = $true
-                Alias    = "starship"
-                Verify   = @{
+                Alias = "starship"
+                Verify = @{
                     Command = "starship"
                 }
             }
         }
         @{
-            Name        = "Zig"
+            Name = "Zig"
             InstallSpec = @{
-                Type        = "default"
-                Required    = $true
-                Alias       = "zig"
+                Type = "default"
+                Required = $true
+                Alias = "zig"
                 PostInstall = @{
                     PathAdd = "C:\ProgramData\chocolatey\bin"
                 }
-                Verify      = @{
+                Verify = @{
                     Command = "zig"
                 }
             }
         }
         @{
-            Name        = "Julia"
+            Name = "Julia"
             InstallSpec = @{
-                Type     = "default"
+                Type = "default"
                 Required = $false
-                Alias    = "julia"
-                Verify   = @{
+                Alias = "julia"
+                Verify = @{
                     Command = "julia"
-                    Config  = @{
+                    Config = @{
                         Path = '{USERPROFILE}\.julia\config\startup.jl'
                     }
                 }
             }
         }
         @{
-            Name        = "Alacritty"
+            Name = "Alacritty"
             InstallSpec = @{
-                Type     = "default"
+                Type = "default"
                 Required = $false
-                Alias    = "alacritty"
-                Verify   = @{
+                Alias = "alacritty"
+                Verify = @{
                     Command = "alacritty"
-                    Config  = @{
+                    Config = @{
                         Path = '{USERPROFILE}\AppData\Roaming\alacritty'
                     }
                 }
             }
         }
         @{
-            Name        = "GlazeWM"
+            Name = "GlazeWM"
             InstallSpec = @{
-                Type     = "winget"
+                Type = "winget"
                 Required = $false
-                Alias    = "glazewm"
-                Verify   = @{
+                Alias = "glazewm"
+                Verify = @{
                     Command = "glazewm"
-                    Config  = @{
+                    Config = @{
                         Path = '{USERPROFILE}\.glzr\glazewm\config.yaml'
                     }
                 }
@@ -196,307 +196,307 @@
         }
     )
 
-    CliTools              = @(
+    CliTools = @(
         @{
-            Name        = "Eza"
+            Name = "Eza"
             InstallSpec = @{
-                Type     = "winget"
+                Type = "winget"
                 Required = $true
-                Alias    = "eza"
-                Package  = "eza-community.eza"
-                Verify   = @{
+                Alias = "eza"
+                Package = "eza-community.eza"
+                Verify = @{
                     Command = "eza"
                 }
             }
         }
         @{
-            Name        = "Zoxide"
+            Name = "Zoxide"
             InstallSpec = @{
-                Type     = "default"
+                Type = "default"
                 Required = $true
-                Alias    = "zoxide"
-                Verify   = @{
+                Alias = "zoxide"
+                Verify = @{
                     Command = "zoxide"
                 }
             }
         }
         @{
-            Name        = "ZenBrowser"
+            Name = "ZenBrowser"
             InstallSpec = @{
-                Type     = "winget"
+                Type = "winget"
                 Required = $false
-                Alias    = "zen"
-                Package  = "Zen-Team.Zen-Browser"
-                Verify   = @{
+                Alias = "zen"
+                Package = "Zen-Team.Zen-Browser"
+                Verify = @{
                     Command = "zen"
                 }
             }
         }
         @{
-            Name        = "Firefox"
+            Name = "Firefox"
             InstallSpec = @{
-                Type     = "winget"
+                Type = "winget"
                 Required = $false
-                Alias    = "firefox"
-                Package  = "Mozilla.Firefox"
-                Verify   = @{
+                Alias = "firefox"
+                Package = "Mozilla.Firefox"
+                Verify = @{
                     Command = "firefox"
                 }
             }
         }
         @{
-            Name        = "Fzf"
+            Name = "Fzf"
             InstallSpec = @{
-                Type     = "default"
+                Type = "default"
                 Required = $true
-                Alias    = "fzf"
-                Verify   = @{
+                Alias = "fzf"
+                Verify = @{
                     Command = "fzf"
                 }
             }
         }
         @{
-            Name        = "Ag"
+            Name = "Ag"
             InstallSpec = @{
-                Type     = "default"
+                Type = "default"
                 Required = $false
-                Alias    = "ag"
-                Verify   = @{
+                Alias = "ag"
+                Verify = @{
                     Command = "ag"
                 }
             }
         }
         @{
-            Name        = "Bat"
+            Name = "Bat"
             InstallSpec = @{
-                Type     = "default"
+                Type = "default"
                 Required = $false
-                Alias    = "bat"
-                Verify   = @{
+                Alias = "bat"
+                Verify = @{
                     Command = "bat"
                 }
             }
         }
         @{
-            Name        = "Ripgrep"
+            Name = "Ripgrep"
             InstallSpec = @{
-                Type     = "default"
+                Type = "default"
                 Required = $true
-                Alias    = "rg"
-                Verify   = @{
+                Alias = "rg"
+                Verify = @{
                     Command = "rg"
                 }
             }
         }
         @{
-            Name        = "7zip"
+            Name = "7zip"
             InstallSpec = @{
-                Type     = "default"
+                Type = "default"
                 Required = $true
-                Alias    = "7z"
-                Verify   = @{
+                Alias = "7z"
+                Verify = @{
                     Command = "7z"
                 }
             }
         }
         @{
-            Name        = "Unzip"
+            Name = "Unzip"
             InstallSpec = @{
-                Type     = "default"
+                Type = "default"
                 Required = $true
-                Alias    = "unzip"
-                Verify   = @{
+                Alias = "unzip"
+                Verify = @{
                     Command = "unzip"
                 }
             }
         }
         @{
-            Name        = "Gzip"
+            Name = "Gzip"
             InstallSpec = @{
-                Type     = "default"
+                Type = "default"
                 Required = $true
-                Alias    = "gzip"
-                Verify   = @{
+                Alias = "gzip"
+                Verify = @{
                     Command = "gzip"
                 }
             }
         }
         @{
-            Name        = "Wget"
+            Name = "Wget"
             InstallSpec = @{
-                Type     = "default"
+                Type = "default"
                 Required = $true
-                Alias    = "wget"
-                Verify   = @{
+                Alias = "wget"
+                Verify = @{
                     Command = "wget"
                 }
             }
         }
         @{
-            Name        = "Fd"
+            Name = "Fd"
             InstallSpec = @{
-                Type     = "default"
+                Type = "default"
                 Required = $true
-                Alias    = "fd"
-                Verify   = @{
+                Alias = "fd"
+                Verify = @{
                     Command = "fd"
                 }
             }
         }
         @{
-            Name        = "Neovim"
+            Name = "Neovim"
             InstallSpec = @{
-                Type     = "default"
+                Type = "default"
                 Required = $true
-                Alias    = "nvim"
-                Verify   = @{
+                Alias = "nvim"
+                Verify = @{
                     Command = "nvim"
                 }
             }
         }
         @{
-            Name        = "Conda"
+            Name = "Conda"
             InstallSpec = @{
-                Type     = "default"
+                Type = "default"
                 Required = $true
-                Alias    = "conda"
-                Package  = "miniconda3"
-                Verify   = @{
+                Alias = "conda"
+                Package = "miniconda3"
+                Verify = @{
                     Command = "conda"
                 }
             }
         }
         @{
-            Name        = "Uv"
+            Name = "Uv"
             InstallSpec = @{
-                Type     = "default"
+                Type = "default"
                 Required = $true
-                Alias    = "uv"
-                Package  = "uv"
-                Verify   = @{
+                Alias = "uv"
+                Package = "uv"
+                Verify = @{
                     Command = "uv"
                 }
             }
         }
         @{
-            Name        = "Ruff"
+            Name = "Ruff"
             InstallSpec = @{
-                Type     = "custom"
+                Type = "custom"
                 Required = $true
-                Alias    = "ruff"
-                Verify   = @{
+                Alias = "ruff"
+                Verify = @{
                     Command = "ruff"
                 }
             }
         }
         @{
-            Name        = "AwsCli"
+            Name = "AwsCli"
             InstallSpec = @{
-                Type     = "default"
+                Type = "default"
                 Required = $true
-                Alias    = "aws"
-                Package  = "awscli"
-                Verify   = @{
+                Alias = "aws"
+                Package = "awscli"
+                Verify = @{
                     Command = "aws"
                 }
             }
         }
         @{
-            Name        = "Biome"
+            Name = "Biome"
             InstallSpec = @{
-                Type     = "npm-global"
+                Type = "npm-global"
                 Required = $true
-                Alias    = "biome"
-                Package  = "@biomejs/biome"
-                Verify   = @{
+                Alias = "biome"
+                Package = "@biomejs/biome"
+                Verify = @{
                     Command = "biome"
                 }
             }
         }
         @{
-            Name        = "Sst"
+            Name = "Sst"
             InstallSpec = @{
-                Type     = "npm-global"
+                Type = "npm-global"
                 Required = $true
-                Alias    = "sst"
-                Package  = "sst"
-                Verify   = @{
+                Alias = "sst"
+                Package = "sst"
+                Verify = @{
                     Command = "sst"
                 }
             }
         }
         @{
-            Name        = "ClaudeCli"
+            Name = "ClaudeCli"
             InstallSpec = @{
-                Type     = "npm-global"
+                Type = "npm-global"
                 Required = $true
-                Alias    = "claude"
-                Package  = "@anthropic-ai/claude-code"
-                Verify   = @{
+                Alias = "claude"
+                Package = "@anthropic-ai/claude-code"
+                Verify = @{
                     Command = "claude"
                 }
             }
         }
         @{
-            Name        = "OpenCode"
+            Name = "OpenCode"
             InstallSpec = @{
-                Type     = "winget"
+                Type = "winget"
                 Required = $true
-                Alias    = "opencode"
-                Package  = "Anomaly.OpenCode"
-                Verify   = @{
+                Alias = "opencode"
+                Package = "Anomaly.OpenCode"
+                Verify = @{
                     Command = "opencode"
                 }
             }
         }
         @{
-            Name        = "Rtk"
+            Name = "Rtk"
             InstallSpec = @{
-                Type     = "winget"
+                Type = "winget"
                 Required = $true
-                Alias    = "rtk"
-                Package  = "rtk-ai.rtk"
-                Verify   = @{
+                Alias = "rtk"
+                Package = "rtk-ai.rtk"
+                Verify = @{
                     Command = "rtk"
                 }
             }
         }
         @{
-            Name        = "GitHubCli"
+            Name = "GitHubCli"
             InstallSpec = @{
-                Type     = "winget"
+                Type = "winget"
                 Required = $true
-                Alias    = "gh"
-                Package  = "GitHub.cli"
-                Verify   = @{
+                Alias = "gh"
+                Package = "GitHub.cli"
+                Verify = @{
                     Command = "gh"
                 }
             }
         }
         @{
-            Name        = "Jq"
+            Name = "Jq"
             InstallSpec = @{
-                Type     = "winget"
+                Type = "winget"
                 Required = $true
-                Alias    = "jq"
-                Package  = "jqlang.jq"
-                Verify   = @{
+                Alias = "jq"
+                Package = "jqlang.jq"
+                Verify = @{
                     Command = "jq"
                 }
             }
         }
     )
 
-    InstallationGroups    = @{
-        'Core'        = @{
-            Steps    = @(
+    InstallationGroups = @{
+        'Core' = @{
+            Steps = @(
                 @{ Name = "Chocolatey"; Function = "Install-Chocolatey"; Required = $true }
                 @{ Name = "Git"; Function = "Install-Git"; Required = $true }
             )
-            Order    = 1
+            Order = 1
             Required = $true
         }
-        'Shell'       = @{
+        'Shell' = @{
             Steps = @(
                 @{ Name = "Starship"; Function = "Install-Starship"; Required = $true }
             )
@@ -509,7 +509,7 @@
             )
             Order = 3
         }
-        'Tools'       = @{
+        'Tools' = @{
             Steps = @(
                 @{ Name = "Eza"; Function = "Install-Eza"; Required = $true }
                 @{ Name = "Zoxide"; Function = "Install-Zoxide"; Required = $true }
@@ -524,7 +524,7 @@
             )
             Order = 4
         }
-        'Optional'    = @{
+        'Optional' = @{
             Steps = @(
                 @{ Name = "Node"; Function = "Install-Node"; Required = $true }
                 @{ Name = "Ripgrep"; Function = "Install-Ripgrep"; Required = $true }
@@ -576,25 +576,25 @@
         }
     }
 
-    InstallationProfiles  = @{
-        Minimal  = @{
-            Groups   = @('Core')
+    InstallationProfiles = @{
+        Minimal = @{
+            Groups = @('Core')
             Parallel = $false
         }
         Standard = @{
-            Groups          = @('Core', 'Shell', 'Development', 'Tools')
+            Groups = @('Core', 'Shell', 'Development', 'Tools')
             AdditionalSteps = @(
                 @{ Name = "Dotfiles"; Function = "Install-Dotfiles"; Required = $true }
             )
-            Parallel        = $false
-            ParallelGroups  = @('Tools')
+            Parallel = $false
+            ParallelGroups = @('Tools')
         }
-        Full     = @{
-            InheritFrom     = "Standard"
-            Groups          = @('Optional', 'DeepLearning', 'WebDev', 'JuliaDev')
+        Full = @{
+            InheritFrom = "Standard"
+            Groups = @('Optional', 'DeepLearning', 'WebDev', 'JuliaDev')
             MakeAllRequired = $true
-            Parallel        = $false
-            ParallelGroups  = @('Development', 'Tools', 'Optional')
+            Parallel = $false
+            ParallelGroups = @('Development', 'Tools', 'Optional')
         }
         # New specialized profiles
         DataScience = @{
@@ -620,24 +620,24 @@
         }
     }
 
-    MinimumRequirements   = @{
-        'PSVersion'           = '7.0'
-        'WindowsVersion'      = '10.0'
+    MinimumRequirements = @{
+        'PSVersion' = '7.0'
+        'WindowsVersion' = '10.0'
         'RequiredDiskSpaceGB' = 10
     }
 
-    Dependencies          = @{
-        'Neovim'   = @{
+    Dependencies = @{
+        'Neovim' = @{
             Requires = @('Git')
-            Order    = 1
+            Order = 1
         }
         'Starship' = @{
             Requires = @()
-            Order    = 2
+            Order = 2
         }
-        'Node'     = @{
+        'Node' = @{
             Requires = @()
-            Order    = 3
+            Order = 3
         }
     }
 }

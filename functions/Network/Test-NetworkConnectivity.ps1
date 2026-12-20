@@ -4,7 +4,7 @@ function Test-NetworkConnectivity {
         "raw.githubusercontent.com",
         "api.github.com"
     )
-    
+
     foreach ($url in $testUrls) {
         try {
             $response = Test-NetConnection -ComputerName $url -Port 443 -WarningAction SilentlyContinue
@@ -16,6 +16,6 @@ function Test-NetworkConnectivity {
             Write-Log "Network test failed for ${url}: $_" -Level "DEBUG"
         }
     }
-    
+
     return $false
 }

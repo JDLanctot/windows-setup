@@ -1,22 +1,23 @@
 function Test-Environment {
     [CmdletBinding()]
+    [OutputType([hashtable])]
     param(
         [switch]$Requirements,
         [switch]$Network,
         [switch]$Permissions,
         [switch]$All
     )
-    
+
     $results = @{
         Success = $true
         Details = @{
             Requirements = $null
-            Network      = $null
-            Permissions  = $null
+            Network = $null
+            Permissions = $null
         }
-        Errors  = @()
+        Errors = @()
     }
-    
+
     try {
         $config = $script:Config
         if (-not $config) {
@@ -31,8 +32,8 @@ function Test-Environment {
         }
         else {
             @{
-                PSVersion           = '7.0'
-                WindowsVersion      = '10.0'
+                PSVersion = '7.0'
+                WindowsVersion = '10.0'
                 RequiredDiskSpaceGB = 10
             }
         }
@@ -40,10 +41,10 @@ function Test-Environment {
         if ($All -or $Requirements) {
             $freeGB = (Get-PSDrive -Name ($env:SystemDrive.TrimEnd(':')) -ErrorAction Stop).Free / 1GB
             $reqCheck = @{
-                PSVersion      = $PSVersionTable.PSVersion -ge [Version]$minimumRequirements.PSVersion
+                PSVersion = $PSVersionTable.PSVersion -ge [Version]$minimumRequirements.PSVersion
                 WindowsVersion = [System.Environment]::OSVersion.Version -ge [Version]$minimumRequirements.WindowsVersion
-                DiskSpace      = $freeGB -ge $minimumRequirements.RequiredDiskSpaceGB
-                AdminRights    = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+                DiskSpace = $freeGB -ge $minimumRequirements.RequiredDiskSpaceGB
+                AdminRights = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
             }
             if (-not $reqCheck.DiskSpace) {
                 $results.Errors += ("{0} has {1:N2} GB free. Setup requires {2} GB." -f $env:SystemDrive, $freeGB, $minimumRequirements.RequiredDiskSpaceGB)
@@ -64,9 +65,9 @@ function Test-Environment {
         if ($All -or $Network) {
             $netCheck = Test-NetConnection -ComputerName "github.com" -Port 443 -WarningAction SilentlyContinue
             $results.Details.Network = @{
-                Connected      = $netCheck.TcpTestSucceeded
+                Connected = $netCheck.TcpTestSucceeded
                 NameResolution = $netCheck.NameResolutionSucceeded
-                PingSucceeded  = $netCheck.PingSucceeded
+                PingSucceeded = $netCheck.PingSucceeded
             }
             if (-not $netCheck.TcpTestSucceeded) { $results.Errors += "Could not connect to github.com on TCP port 443." }
             $results.Success = $results.Success -and $netCheck.TcpTestSucceeded

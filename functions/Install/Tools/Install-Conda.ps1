@@ -1,5 +1,6 @@
 function Install-Conda {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     $toolConfig = $script:Config.CliTools | Where-Object { $_.Name -eq "Conda" }

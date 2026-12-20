@@ -1,4 +1,5 @@
 function Write-Log {
+    [OutputType([void])]
     param(
         [Parameter(Mandatory = $true)]
         [string]$Message,
@@ -36,7 +37,7 @@ function Write-Log {
                 "*installation completed*",
                 "*already installed*"
             )
-            
+
             $isImportant = $false
             foreach ($pattern in $importantPatterns) {
                 if ($Message -like $pattern) {
@@ -44,7 +45,7 @@ function Write-Log {
                     break
                 }
             }
-            
+
             if (-not $isImportant) {
                 return
             }

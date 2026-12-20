@@ -1,7 +1,8 @@
 function Initialize-ModuleComponents {
     [CmdletBinding()]
+    [OutputType([void])]
     param()
-    
+
     # Load function files in specific order
     $functionFolders = @(
         'Test',
@@ -14,14 +15,14 @@ function Initialize-ModuleComponents {
         'Install',
         'UI'
     )
-    
+
     foreach ($folder in $functionFolders) {
         $folderPath = Join-Path $script:FUNCTIONS_ROOT $folder
         if (Test-Path $folderPath) {
-            Get-ChildItem -Path $folderPath -Filter "*.ps1" | 
-            ForEach-Object { 
-                . $_.FullName 
-            }
+            Get-ChildItem -Path $folderPath -Filter "*.ps1" |
+                ForEach-Object {
+                    . $_.FullName
+                }
         }
     }
 }

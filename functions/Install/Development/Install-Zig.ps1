@@ -1,16 +1,17 @@
 function Install-Zig {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     $installSpec = @{
-        Type        = "default"
-        Required    = $true
-        Name        = "zig"
-        Alias       = "zig"
+        Type = "default"
+        Required = $true
+        Name = "zig"
+        Alias = "zig"
         PostInstall = @{
             PathAdd = "C:\ProgramData\chocolatey\bin"
         }
-        Verify      = @{
+        Verify = @{
             Command = "zig"
         }
     }

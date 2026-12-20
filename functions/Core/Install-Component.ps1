@@ -1,5 +1,6 @@
 function Install-Component {
     [CmdletBinding()]
+    [OutputType([bool])]
     param(
         [Parameter(Mandatory = $true)]
         [string]$Name,
@@ -13,8 +14,9 @@ function Install-Component {
     $attempt = 1
     $lastError = $null
     $savingState = $false
-    
-    while ($attempt -le ($RetryCount + 1)) {  # +1 because first attempt isn't a "retry"
+
+    while ($attempt -le ($RetryCount + 1)) {
+        # +1 because first attempt isn't a "retry"
         try {
             $commandName = if ($InstallSpec.Alias) {
                 $InstallSpec.Alias
@@ -30,7 +32,7 @@ function Install-Component {
                 Write-ColorOutput "Retry attempt $($attempt-1) of $RetryCount for $Name..." "Status"
                 Start-Sleep -Seconds ($RetryDelaySeconds * [Math]::Pow(2, $attempt - 2))  # Exponential backoff
             }
-            
+
             Write-ColorOutput "Checking $Name installation..." "Status"
             $stateManager = [StateManager]::GetInstance()
 
@@ -43,7 +45,7 @@ function Install-Component {
             # Early exit if already installed (unless forced)
             if (-not $Force) {
                 $isInstalled = $false
-                
+
                 # Check if command exists (traditional way)
                 if ($commandName -and (Get-Command -Name $commandName -ErrorAction SilentlyContinue)) {
                     $isInstalled = $true
@@ -55,7 +57,7 @@ function Install-Component {
                 elseif ($stepConfig.Verification -ne 'command' -and $stateManager.IsInstalled($Name)) {
                     $isInstalled = $true
                 }
-                
+
                 if ($isInstalled) {
                     Write-ColorOutput "$Name already installed" "Status"
                     return $true
@@ -134,7 +136,7 @@ function Install-Component {
                         if ($stepConfig.InstallArgs) { $installArgs += $stepConfig.InstallArgs }
                         $installArgs += $packageName
                         if ($InstallSpec.InstallArgs) { $installArgs += $InstallSpec.InstallArgs }
-                        
+
                         & npm @installArgs | Out-Host
                         if ($LASTEXITCODE -ne 0) {
                             throw "NPM installation failed with exit code: $LASTEXITCODE"
@@ -244,10 +246,10 @@ function Install-Component {
             if ($_.Exception.Data.Contains('InstallerRestart')) { throw }
             if ($savingState) { throw }
             $lastError = $_
-            
+
             # Log the error details
             Write-Log "Error installing $Name (attempt $attempt): $_" -Level "ERROR"
-            
+
             # If we have retries left, try again
             if ($attempt -lt ($RetryCount + 1)) {
                 $attempt++
@@ -260,16 +262,16 @@ function Install-Component {
                     -Operation "Installation" `
                     -InstallSpec $InstallSpec `
                     -Critical:$InstallSpec.Required
-                
+
                 # If component is required, rethrow to stop installation
                 if ($InstallSpec.Required) { throw }
-                
+
                 # Otherwise, indicate failure but allow installation to continue
                 return $false
             }
         }
     }
-    
+
     # Should never reach here, but just in case
     return $false
 }

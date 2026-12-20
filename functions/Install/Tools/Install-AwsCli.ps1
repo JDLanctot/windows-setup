@@ -1,5 +1,6 @@
 function Install-AwsCli {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     $toolConfig = $script:Config.CliTools | Where-Object { $_.Name -eq "AwsCli" }

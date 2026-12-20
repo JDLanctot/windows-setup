@@ -1,4 +1,5 @@
 function Write-ColorOutput {
+    [OutputType([void])]
     param(
         [Parameter(Mandatory = $true)]
         [string]$Message,

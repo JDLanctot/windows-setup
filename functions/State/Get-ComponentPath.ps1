@@ -1,17 +1,17 @@
 function Get-ComponentPath {
     param([string]$Component)
-    
+
     # Define known paths for components
     $componentPaths = @{
-        'neovim'   = "$env:LOCALAPPDATA\nvim"
+        'neovim' = "$env:LOCALAPPDATA\nvim"
         'starship' = "$env:USERPROFILE\.starship"
-        'git'      = "$env:ProgramFiles\Git"
+        'git' = "$env:ProgramFiles\Git"
     }
-    
+
     if ($componentPaths.ContainsKey($Component)) {
         return $componentPaths[$Component]
     }
-    
+
     # Try to find command path
     try {
         $command = Get-Command -Name $Component -ErrorAction SilentlyContinue
@@ -22,6 +22,6 @@ function Get-ComponentPath {
     catch {
         return $null
     }
-    
+
     return $null
 }

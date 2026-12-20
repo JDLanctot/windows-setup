@@ -1,11 +1,12 @@
 function Test-ModulePaths {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     if (-not (Get-Variable -Name 'HELPERS_ROOT' -Scope Script -ErrorAction SilentlyContinue)) {
         throw "Module is not properly initialized. HELPERS_ROOT is not defined."
     }
-    
+
 
     $requiredPaths = @(
         'MODULE_ROOT',
@@ -17,11 +18,11 @@ function Test-ModulePaths {
 
     foreach ($path in $requiredPaths) {
         $value = Get-Variable -Name $path -Scope Script -ErrorAction SilentlyContinue
-        
+
         if (-not $value -or -not (Test-Path $value.Value)) {
             throw "Required path variable $path is not set or path does not exist"
         }
     }
-    
+
     return $true
 }

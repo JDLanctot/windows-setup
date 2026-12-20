@@ -1,5 +1,6 @@
 function Install-ZenBrowser {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     try {

@@ -1,5 +1,6 @@
 function Add-PathEntry {
     [CmdletBinding()]
+    [OutputType([bool])]
     param(
         [Parameter(Mandatory = $true)]
         [string]$PathEntry,
@@ -18,8 +19,8 @@ function Add-PathEntry {
     if (-not [string]::IsNullOrWhiteSpace($currentPath)) {
         $entries = @(
             $currentPath -split ';' |
-            ForEach-Object { $_.Trim() } |
-            Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
+                ForEach-Object { $_.Trim() } |
+                Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
         )
     }
 

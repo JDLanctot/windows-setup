@@ -8,7 +8,7 @@ class ComponentState {
     [string]$Group
     [hashtable]$InstallSpec
     hidden [string]$ProfilePath
-    
+
     ComponentState([string]$name, [hashtable]$installSpec) {
         if ([string]::IsNullOrEmpty($name)) {
             throw "Component name cannot be null or empty"
@@ -30,7 +30,7 @@ class ComponentState {
         $this.AdditionalData = @{}
         $this.ProfilePath = $global:profile
     }
-    
+
     [bool]Save() {
         try {
             if ($this.InstallSpec.Verify.Command) {
@@ -48,7 +48,7 @@ class ComponentState {
                     'nvim' { ((nvim --version)[0] -split ' ')[1] }
                     'node' { (node --version).TrimStart('v') }
                     'starship' { (starship --version).Split(' ')[1] }
-                    default { 
+                    default {
                         $cmd = Get-Command -Name $alias -ErrorAction SilentlyContinue
                         if ($cmd.Version) { $cmd.Version.ToString() } else { "Unknown" }
                     }
@@ -61,7 +61,7 @@ class ComponentState {
             return $false
         }
     }
-    
+
     [bool]Verify() {
         try {
             if ($this.InstallSpec.RequiresLiveVerification) { return $false }

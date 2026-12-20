@@ -1,21 +1,22 @@
 function Initialize-Installation {
     [CmdletBinding()]
+    [OutputType([hashtable])]
     param(
         [ValidateSet('Minimal', 'Standard', 'Full', 'Custom', 'WebDevelopment', 'JuliaDevelopment', 'DataScience')]
         [string]$InstallationType,
         [switch]$Force,
         [hashtable]$State = @{}
     )
-    
+
     try {
         Write-Log "Starting installation initialization..." -Level "DEBUG"
-        
+
         # Test environment requirements
         $envCheck = Test-Environment -All
         if (-not $envCheck.Success) {
             throw ("Environment check failed: " + ($envCheck.Errors -join " "))
         }
-        
+
         # Rest of initialization code...
         if (-not $script:INSTALLATION_STATE) {
             $script:INSTALLATION_STATE = [InstallationState]::new()
@@ -30,25 +31,25 @@ function Initialize-Installation {
         if (-not (Test-Path $logPath)) {
             New-Item -ItemType Directory -Path $logPath -Force | Out-Null
         }
-        
+
         Write-Log "Loading configuration..." -Level "DEBUG"
         $null = Initialize-Configuration
-        
+
         if (-not $script:Config) {
             throw "Configuration failed to load properly"
         }
 
         Write-Log "Initializing cache..." -Level "DEBUG"
         $null = Initialize-Cache
-        
+
         $script:CURRENT_CONFIG = $script:Config
-        
+
         return @{
             RecoveryAvailable = $false
-            InstallationType  = $InstallationType
-            SessionId         = $script:INSTALLATION_STATE.SessionId
-            StartTime         = Get-Date
-            Config            = $script:Config
+            InstallationType = $InstallationType
+            SessionId = $script:INSTALLATION_STATE.SessionId
+            StartTime = Get-Date
+            Config = $script:Config
         }
     }
     catch {

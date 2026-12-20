@@ -1,6 +1,6 @@
 function Get-ComponentVersion {
     param([string]$Component)
-    
+
     try {
         $versionCommand = switch ($Component) {
             'git' { 'git --version' }
@@ -9,7 +9,7 @@ function Get-ComponentVersion {
             'starship' { 'starship --version' }
             default { return $null }
         }
-        
+
         $version = Invoke-Expression $versionCommand
         return $version
     }

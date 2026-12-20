@@ -5,8 +5,8 @@ Describe 'Git setup on a new PC' {
         . "$root/helpers/Logging/Write-ColorOutput.ps1"
         . "$root/helpers/Logging/Resolve-Error.ps1"
         . "$root/helpers/Logging/Write-StructuredLogging.ps1"
-        function Write-Log { param($Message,$Level) }
-        function Save-InstallationState { param($Component) }
+        function Write-Log { param([string]$Message, [string]$Level) }
+        function Save-InstallationState { param([string]$Component) }
         function Get-ErrorRecoverySteps {}
         $savedProfile = $env:USERPROFILE
         $savedTemp = $env:TEMP
@@ -19,7 +19,7 @@ Describe 'Git setup on a new PC' {
     }
     It 'completes Git setup and shows identity guidance when the global identity is missing' {
         function git {
-            if ($args[0] -ne 'config' -or $args[-1] -notin 'user.name','user.email') {
+            if ($args[0] -ne 'config' -or $args[-1] -notin 'user.name', 'user.email') {
                 throw 'Unexpected Git invocation'
             }
         }
@@ -33,7 +33,7 @@ Describe 'Git setup on a new PC' {
     }
     It 'logs a critical command error once and preserves its message' {
         Mock Write-Log {}
-        function Invoke-FailingCommand { [CmdletBinding()]param() }
+        function Invoke-FailingCommand { [CmdletBinding()][OutputType([void])] param() }
         try { Invoke-FailingCommand unexpected } catch { $record = $_ }
         $WarningPreference = 'Stop'
         { Resolve-Error $record -ComponentName Git -Operation Setup -Critical } |

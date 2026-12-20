@@ -5,7 +5,7 @@ function Test-ValidPath {
         [switch]$RequireFile,
         [switch]$CreateIfNotExist
     )
-    
+
     try {
         # Check if path is valid
         if ([string]::IsNullOrWhiteSpace($Path)) {
@@ -21,7 +21,7 @@ function Test-ValidPath {
         # Check if path exists
         if (Test-Path $Path) {
             $item = Get-Item $Path
-            
+
             # Validate item type
             if ($RequireDirectory -and -not $item.PSIsContainer) {
                 throw "Path exists but is not a directory"
@@ -29,7 +29,7 @@ function Test-ValidPath {
             if ($RequireFile -and $item.PSIsContainer) {
                 throw "Path exists but is not a file"
             }
-            
+
             return $true
         }
         elseif ($CreateIfNotExist) {
@@ -41,7 +41,7 @@ function Test-ValidPath {
             }
             return $true
         }
-        
+
         return $false
     }
     catch {

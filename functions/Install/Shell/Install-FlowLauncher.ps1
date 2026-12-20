@@ -1,11 +1,12 @@
 function Install-FlowLauncher {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     $installSpec = @{
-        Type     = "custom"
+        Type = "custom"
         Required = $false
-        Name     = "FlowLauncher"
+        Name = "FlowLauncher"
         CustomInstall = {
             $installed = $false
             $knownExePaths = @(

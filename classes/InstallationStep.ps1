@@ -3,11 +3,11 @@ class InstallationStep {
     [bool]$Required
     [ScriptBlock]$Action
     [ScriptBlock]$Verification
-    
-    InstallationStep([string]$name, [bool]$required, $action) {
+
+    InstallationStep([string]$name, [bool]$required, [object]$action) {
         $this.Name = $name
         $this.Required = $required
-        
+
         # Convert string to ScriptBlock if necessary
         if ($action -is [string]) {
             $this.Action = [ScriptBlock]::Create($action)
@@ -19,7 +19,7 @@ class InstallationStep {
             throw "Invalid action type. Expected String or ScriptBlock, got: $($action.GetType().Name)"
         }
     }
-    
+
     [bool]Execute() {
         try {
             $result = & $this.Action

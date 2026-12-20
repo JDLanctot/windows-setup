@@ -1,11 +1,12 @@
 function Install-GlazeWM {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     $installSpec = @{
-        Type        = "winget"
-        Required    = $false
-        Name        = "GlazeWM"
+        Type = "winget"
+        Required = $false
+        Name = "GlazeWM"
         PostInstall = {
             $configPath = "$env:USERPROFILE\.glzr\glazewm"
             if (-not (Test-Path $configPath)) {
@@ -13,7 +14,7 @@ function Install-GlazeWM {
             }
             return $true
         }
-        Verify      = @{
+        Verify = @{
             Command = "glazewm"
         }
     }

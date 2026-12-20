@@ -1,11 +1,12 @@
 function Install-Chocolatey {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     $params = @{
-        Type     = "custom"
-        Name     = "Chocolatey"
-        Alias    = "choco"
+        Type = "custom"
+        Name = "Chocolatey"
+        Alias = "choco"
         Required = $true
         CustomInstall = {
             Set-ExecutionPolicy Bypass -Scope Process -Force
@@ -13,7 +14,7 @@ function Install-Chocolatey {
             Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://chocolatey.org/install.ps1'))
             return $true
         }
-        Verify   = @{
+        Verify = @{
             Script = {
                 $hasCommand = Get-Command -Name choco -ErrorAction SilentlyContinue
                 return $null -ne $hasCommand

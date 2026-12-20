@@ -1,13 +1,14 @@
 function Install-Starship {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     $installSpec = @{
-        Type     = "default"
+        Type = "default"
         Required = $true
-        Name     = "starship"
-        Alias    = "starship"
-        Verify   = @{
+        Name = "starship"
+        Alias = "starship"
+        Verify = @{
             Command = "starship"
         }
     }

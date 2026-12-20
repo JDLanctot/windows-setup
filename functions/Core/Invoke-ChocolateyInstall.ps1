@@ -1,4 +1,5 @@
 function Invoke-ChocolateyInstall {
+    [OutputType([void])]
     param([Parameter(Mandatory)][string[]]$InstallArgs)
 
     # Chocolatey uses nonzero native exit codes for successful installs needing a restart.

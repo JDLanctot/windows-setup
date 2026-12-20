@@ -1,18 +1,19 @@
 function Install-Neovim {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     # Check if Neovim is already installed
     if (Get-Command -Name nvim -ErrorAction SilentlyContinue) {
         Write-ColorOutput "Neovim is already installed" "Status"
-        
+
         # Register as installed
         Save-InstallationState -Component "Neovim"
         return $true
     }
 
     $params = @{
-        Name        = "Neovim"
+        Name = "Neovim"
         PostInstall = {
             # Add Neovim to Path if not already there
             $neovimPath = "C:\tools\neovim\Neovim\bin"
@@ -29,14 +30,14 @@ function Install-Neovim {
     }
 
     $installSpec = @{
-        Type        = "default"
-        Required    = $true
-        Name        = "neovim"
-        Alias       = "nvim"
+        Type = "default"
+        Required = $true
+        Name = "neovim"
+        Alias = "nvim"
         PostInstall = $params.PostInstall
-        Verify      = @{
+        Verify = @{
             Command = "nvim"
-            Script  = $params.CustomVerification
+            Script = $params.CustomVerification
         }
     }
 

@@ -1,4 +1,5 @@
 function Start-NetworkOperation {
+    [OutputType([object])]
     param(
         [Parameter(Mandatory = $true)]
         [scriptblock]$Operation,
@@ -8,7 +9,7 @@ function Start-NetworkOperation {
         [switch]$UseCache,
         [string]$CacheKey
     )
-    
+
     # Check cache if requested
     if ($UseCache -and $CacheKey) {
         $cachedResult = Get-CachedData -Key $CacheKey
@@ -17,31 +18,31 @@ function Start-NetworkOperation {
             return $cachedResult
         }
     }
-    
+
     $attempt = 1
     $lastError = $null
-    
+
     do {
         try {
             # Test network connection before operation
             if (-not (Test-NetworkConnectivity)) {
                 throw "No network connectivity"
             }
-            
+
             # Execute the operation
             $result = & $Operation
-            
+
             # Cache successful result if requested
             if ($UseCache -and $CacheKey) {
                 Save-CachedData -Key $CacheKey -Data $result
             }
-            
+
             return $result
         }
         catch {
             $lastError = $_
             Write-Log "Attempt $attempt of $MaxRetries for $Description failed: $_" -Level "WARN"
-            
+
             if ($attempt -ge $MaxRetries) {
                 # Use cached data as fallback if available
                 if ($UseCache -and $CacheKey) {
@@ -53,7 +54,7 @@ function Start-NetworkOperation {
                 }
                 throw "Failed after $MaxRetries attempts: $lastError"
             }
-            
+
             # Implement exponential backoff
             $delay = $RetryDelaySeconds * [Math]::Pow(2, $attempt - 1)
             Start-Sleep -Seconds $delay

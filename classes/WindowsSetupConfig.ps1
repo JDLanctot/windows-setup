@@ -3,12 +3,12 @@ class WindowsSetupConfig {
     [array]$Programs
     [array]$CliTools
     [hashtable]$InstallationProfiles
-    
+
     WindowsSetupConfig([string]$configPath) {
         $config = Import-PowerShellDataFile $configPath
         $this.Initialize($config)
     }
-    
+
     [void]Initialize([hashtable]$config) {
         $this.Paths = $config.Paths
         $this.Programs = $config.Programs

@@ -1,5 +1,6 @@
 function Install-Jq {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     $toolConfig = $script:Config.CliTools | Where-Object { $_.Name -eq "Jq" }

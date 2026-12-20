@@ -1,5 +1,6 @@
 function Install-Sst {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     $toolConfig = $script:Config.CliTools | Where-Object { $_.Name -eq "Sst" }

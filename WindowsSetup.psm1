@@ -30,21 +30,21 @@ $script:SCRIPT_LOG_PATH = Join-Path $logDirectory "setup_$(Get-Date -Format 'yyy
 
 # Export paths for module-wide access
 $ExecutionContext.SessionState.PSVariable.Set("WindowsSetup_ModulePaths", @{
-        ModuleRoot    = $script:MODULE_ROOT
-        ConfigRoot    = $script:CONFIG_ROOT
+        ModuleRoot = $script:MODULE_ROOT
+        ConfigRoot = $script:CONFIG_ROOT
         FunctionsRoot = $script:FUNCTIONS_ROOT
-        HelpersRoot   = $script:HELPERS_ROOT
-        ClassesRoot   = $script:CLASSES_ROOT
-        LogPath       = $script:SCRIPT_LOG_PATH
+        HelpersRoot = $script:HELPERS_ROOT
+        ClassesRoot = $script:CLASSES_ROOT
+        LogPath = $script:SCRIPT_LOG_PATH
     })
 
 # Validate all paths exist
 $paths = @{
-    'Module Root'    = $script:MODULE_ROOT
-    'Config Root'    = $script:CONFIG_ROOT
+    'Module Root' = $script:MODULE_ROOT
+    'Config Root' = $script:CONFIG_ROOT
     'Functions Root' = $script:FUNCTIONS_ROOT
-    'Helpers Root'   = $script:HELPERS_ROOT
-    'Classes Root'   = $script:CLASSES_ROOT
+    'Helpers Root' = $script:HELPERS_ROOT
+    'Classes Root' = $script:CLASSES_ROOT
 }
 
 foreach ($pathName in $paths.Keys) {
@@ -55,13 +55,13 @@ foreach ($pathName in $paths.Keys) {
 
 # Load classes first (order matters!)
 $classFiles = [ordered]@{
-    'ComponentState.ps1'       = $true  # Load first
-    'StateManager.ps1'         = $true  # Load second
-    'WindowsSetupConfig.ps1'   = $false
-    'InstallationState.ps1'    = $false
-    'InstallationStep.ps1'     = $false
+    'ComponentState.ps1' = $true  # Load first
+    'StateManager.ps1' = $true  # Load second
+    'WindowsSetupConfig.ps1' = $false
+    'InstallationState.ps1' = $false
+    'InstallationStep.ps1' = $false
     'InstallationProgress.ps1' = $false
-    'ProgressUI.ps1'           = $false
+    'ProgressUI.ps1' = $false
 }
 
 foreach ($classFile in $classFiles.Keys) {
@@ -95,11 +95,11 @@ $helperFolders = @(
 foreach ($folder in $helperFolders) {
     $folderPath = Join-Path $HELPERS_ROOT $folder
     if (Test-Path $folderPath) {
-        Get-ChildItem -Path $folderPath -Filter "*.ps1" | 
-        ForEach-Object {
-            Write-Debug "Loading helper: $($_.FullName)"
-            . $_.FullName
-        }
+        Get-ChildItem -Path $folderPath -Filter "*.ps1" |
+            ForEach-Object {
+                Write-Debug "Loading helper: $($_.FullName)"
+                . $_.FullName
+            }
     }
 }
 
@@ -112,11 +112,11 @@ foreach ($folder in $functionFolders) {
     $folderPath = Join-Path $FUNCTIONS_ROOT $folder
     if (Test-Path $folderPath) {
         # Get all .ps1 files in current folder and all subfolders
-        Get-ChildItem -Path $folderPath -Filter "*.ps1" -Recurse | 
-        ForEach-Object {
-            Write-Debug "Loading function: $($_.FullName)"
-            . $_.FullName
-        }
+        Get-ChildItem -Path $folderPath -Filter "*.ps1" -Recurse |
+            ForEach-Object {
+                Write-Debug "Loading function: $($_.FullName)"
+                . $_.FullName
+            }
     }
 }
 
@@ -138,16 +138,16 @@ foreach ($configFile in $configFiles) {
 try {
     $global:LASTEXITCODE = 0
     Write-Log "Starting module initialization..." -Level "INFO"
-    
+
     $envCheck = Test-Environment -Requirements -Permissions
     if (-not $envCheck.Success) {
         throw ("Environment check failed: " + ($envCheck.Errors -join " "))
     }
-    
+
     Initialize-ModuleComponents
     Initialize-ModuleConfiguration
     [StateManager]::Instance = [StateManager]::new("$env:USERPROFILE\.dotfiles_state.json")
-    
+
     Write-Log "Module initialization completed successfully" -Level "SUCCESS"
 }
 catch {

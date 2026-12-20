@@ -1,11 +1,12 @@
 function Test-InstallationState {
     [CmdletBinding()]
+    [OutputType([bool])]
     param(
         [Parameter(Mandatory = $true)]
         [string]$Component,
         [switch]$IncludePartialState
     )
-    
+
     try {
         $stateFile = "$env:USERPROFILE\.dotfiles_installed"
         $stateExists = (Test-Path $stateFile) -and ((Get-Content $stateFile) -contains $Component)
@@ -63,7 +64,7 @@ function Test-InstallationState {
             }
 
             "Node" {
-                return ((Get-Command -Name node -ErrorAction SilentlyContinue) -and 
+                return ((Get-Command -Name node -ErrorAction SilentlyContinue) -and
                        (Get-Command -Name pnpm -ErrorAction SilentlyContinue))
             }
 
@@ -94,7 +95,7 @@ function Test-InstallationState {
                         return $false
                     }
                 }
-                
+
                 # Only verify directory exists, since files come later
                 $configDir = "$env:USERPROFILE\AppData\Roaming\alacritty"
                 return (Test-Path $configDir)
@@ -143,8 +144,8 @@ function Test-InstallationState {
                     return $false
                 }
                 $configPath = "$env:USERPROFILE\.starship\starship.toml"
-                return ((Test-Path $configPath) -and 
-                       (Test-Path $PROFILE) -and 
+                return ((Test-Path $configPath) -and
+                       (Test-Path $PROFILE) -and
                        (Select-String -Path $PROFILE -Pattern "starship init" -Quiet))
             }
 
@@ -152,31 +153,31 @@ function Test-InstallationState {
                 # Check both Anaconda and Miniconda paths
                 $anacondaPath = "C:\ProgramData\anaconda3\Scripts\conda.exe"
                 $minicondaPath = "$env:USERPROFILE\Miniconda3\Scripts\conda.exe"
-    
+
                 if (-not (Test-Path $anacondaPath) -and -not (Test-Path $minicondaPath)) {
                     Write-Log "Conda command not found" -Level "DEBUG"
                     return $false
                 }
-    
+
                 # Check profile initialization
                 if (-not (Test-Path $PROFILE) -or -not (Select-String -Path $PROFILE -Pattern "conda.*initialize" -Quiet)) {
                     Write-Log "Conda initialization not found in profile" -Level "DEBUG"
                     return $false
                 }
-    
+
                 return $true
             }
 
             default {
                 # Get tool config from global config
                 $toolConfig = $script:Config.CliTools | Where-Object { $_.Name -eq $Component }
-                
+
                 if ($toolConfig) {
                     if (-not (Get-Command -Name $toolConfig.InstallSpec.Alias -ErrorAction SilentlyContinue)) {
                         Write-Log "Required CLI tool not installed: $Component" -Level "INFO"
                         return $false
                     }
-            
+
                     if ($toolConfig.InstallSpec.Verify.Config) {
                         $config = $toolConfig.InstallSpec.Verify.Config
                         if ($config.Pattern -and (Test-Path $PROFILE)) {
@@ -188,7 +189,7 @@ function Test-InstallationState {
                     }
                     return $true
                 }
-                
+
                 Write-Log "Missing verification logic for component: $Component" -Level "WARN"
                 return $stateExists
             }

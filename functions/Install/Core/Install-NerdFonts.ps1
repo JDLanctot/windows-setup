@@ -1,11 +1,12 @@
 function Install-NerdFonts {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     $installSpec = @{
-        Type          = "custom"
-        Required      = $false
-        Name          = "NerdFonts"
+        Type = "custom"
+        Required = $false
+        Name = "NerdFonts"
         CustomInstall = {
             $fontUrl = "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.0.2/JetBrainsMono.zip"
             $fontsFolder = "$env:LOCALAPPDATA\Microsoft\Windows\Fonts"
@@ -37,7 +38,7 @@ function Install-NerdFonts {
                 Remove-Item -LiteralPath $workDir -Recurse -Force -ErrorAction Stop
             }
         }
-        Verify        = @{
+        Verify = @{
             Script = {
                 Test-Path "$env:LOCALAPPDATA\Microsoft\Windows\Fonts\JetBrainsMono*.ttf"
             }

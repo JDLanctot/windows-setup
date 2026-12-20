@@ -15,11 +15,11 @@ class StateManager {
         }
         return [StateManager]::Instance
     }
-    
+
     [void]Load() {
         if (Test-Path $this.StateFile) {
             $state = Get-Content $this.StateFile -Raw | ConvertFrom-Json
-            
+
             # Load components
             foreach ($prop in $state.Components.PSObject.Properties) {
                 $installSpec = $this.ConvertPSObjectToHashtable($prop.Value.InstallSpec)
@@ -47,7 +47,7 @@ class StateManager {
     hidden [void]WriteState([hashtable]$components, [hashtable]$groups) {
         $state = @{
             Components = $components
-            Groups     = $groups
+            Groups = $groups
         }
         $json = $state | ConvertTo-Json -Depth 10 -WarningAction Stop -ErrorAction Stop
         $tempFile = "$($this.StateFile).$([guid]::NewGuid()).tmp"
@@ -104,8 +104,8 @@ class StateManager {
             $component = $this.Components[$name]
             if ($component) {
                 if ($component.Group -and $this.Groups[$component.Group]) {
-                    $this.Groups[$component.Group].Components = @($this.Groups[$component.Group].Components | 
-                        Where-Object { $_ -ne $name })
+                    $this.Groups[$component.Group].Components = @($this.Groups[$component.Group].Components |
+                            Where-Object { $_ -ne $name })
                 }
                 $this.Components.Remove($name)
                 $this.Save()
@@ -184,7 +184,7 @@ class StateManager {
         }
     }
 
-    hidden [hashtable]ConvertPSObjectToHashtable($object) {
+    hidden [hashtable]ConvertPSObjectToHashtable([object]$object) {
         $hashtable = @{}
         if ($object -is [System.Management.Automation.PSCustomObject]) {
             $object.PSObject.Properties | ForEach-Object {

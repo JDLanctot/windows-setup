@@ -1,5 +1,6 @@
 function Install-Git {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     try {
@@ -7,11 +8,11 @@ function Install-Git {
 
         if (-not (Get-Command -Name git -ErrorAction SilentlyContinue)) {
             $installSpec = @{
-                Type     = "default"
+                Type = "default"
                 Required = $true
-                Name     = "git"
-                Alias    = "git"
-                Verify   = @{
+                Name = "git"
+                Alias = "git"
+                Verify = @{
                     Command = "git"
                 }
             }

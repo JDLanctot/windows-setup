@@ -1,5 +1,6 @@
 function Install-Ruff {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     if (-not (Get-Command -Name uv -ErrorAction SilentlyContinue)) {

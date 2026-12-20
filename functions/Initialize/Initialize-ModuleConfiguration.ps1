@@ -1,13 +1,14 @@
 function Initialize-ModuleConfiguration {
     [CmdletBinding()]
+    [OutputType([bool])]
     param()
 
     Write-Log "Initializing module configuration..." -Level "INFO"
-    
+
     try {
         # Initialize state manager
         [StateManager]::Instance = [StateManager]::new("$env:USERPROFILE\.dotfiles_state.json")
-        
+
         # Initialize cache
         $cachePath = Join-Path $env:TEMP "WindowsSetup\Cache"
         if (-not (Test-Path $cachePath)) {
@@ -34,8 +35,8 @@ function Initialize-ModuleConfiguration {
                         $_
                     }
                 }
-                Order      = $groupConfig.Order
-                Required   = $groupConfig.Required ?? $false
+                Order = $groupConfig.Order
+                Required = $groupConfig.Required ?? $false
             }
         }
 
@@ -45,7 +46,7 @@ function Initialize-ModuleConfiguration {
             $depConfig = $script:Config.Dependencies[$dep]
             $script:DEPENDENCIES[$dep] = @{
                 Requires = $depConfig.Requires
-                Order    = $depConfig.Order
+                Order = $depConfig.Order
             }
         }
 
