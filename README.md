@@ -69,3 +69,7 @@ If an installer reports a required restart, setup pauses. Save your work, restar
 ## Testing
 
 From PowerShell 7 with Pester 5 installed, run `Invoke-Pester ./tests -Output Detailed`. The suite uses a temporary module copy, a local bootstrap archive and simulated package managers. It exercises profile selection, component ordering, failure reporting, CLI verification, state reload and file copying without applying a setup profile to the host.
+
+The five installer suites cover Cleanup, Environment, Git, Profile and Setup.
+Contracts.Tests.ps1 checks function signatures. Run `pwsh -NoProfile -File ./check.ps1`
+with PSScriptAnalyzer 1.23.0 to compare diagnostics to analyzer-baseline.txt.
