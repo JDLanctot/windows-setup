@@ -116,8 +116,23 @@ function Initialize-Dotfile {
                         New-Item -ItemType Directory -Path $targetParent -Force | Out-Null
                     }
                     
+                    if ($Name -eq 'powershell' -and (Test-Path -LiteralPath $targetPath) -and
+                        (Get-FileHash -LiteralPath $sourcePath).Hash -ne (Get-FileHash -LiteralPath $targetPath).Hash) {
+                        Copy-Item -LiteralPath $targetPath -Destination "$targetPath.$([guid]::NewGuid()).bak" -ErrorAction Stop
+                    }
                     Copy-Item $sourcePath $targetPath -Force -ErrorAction Stop
-                    if ($Name -eq 'powershell') {
+                    if ($Name -eq 'gitperformance') {
+                        $key = 'includeIf.gitdir/i:~/Research/.path'
+                        if ('~/.gitconfig-performance' -notin @(git config --global --get-all $key)) {
+                            git config --global --add $key '~/.gitconfig-performance'
+                            if ($LASTEXITCODE) { throw 'Could not include Git performance settings' }
+                        }
+                    }
+                    if ($Name -eq 'powershell' -and (Test-Path -LiteralPath (Join-Path (Split-Path $sourcePath) 'all-hosts.ps1'))) {
+                        Initialize-ShellDefaults -SourceDir (Split-Path $sourcePath) -TargetDir $targetParent
+                    }
+                    elseif ($Name -eq 'powershell') {
+                        # Compatibility with older dotfiles checkouts.
                         $helper = Join-Path $script:CONFIG_ROOT 'uv-profile.ps1'
                         Copy-Item -LiteralPath $helper -Destination $targetParent -Force -ErrorAction Stop
                         Add-Content -LiteralPath $targetPath -Value @('', ". (Join-Path `$PSScriptRoot 'uv-profile.ps1')") -ErrorAction Stop

@@ -37,7 +37,17 @@ irm https://raw.githubusercontent.com/JDLanctot/windows-setup/main/bootstrap.ps1
 
 You can also run `bootstrap.ps1` directly and pass `-InstallationType`.
 
-Standard, Full and DataScience use uv. Run `uv venv` in a project to create `.venv` and activate it with `.\.venv\Scripts\Activate.ps1`. The installed PowerShell profile also provides `ca` to create or activate a project environment and `caz <project>` to jump to a project with zoxide and activate its `.venv`. Conda remains available explicitly through `Install-Conda`.
+Standard, Full and DataScience use uv. Run `uv venv` in a project to create `.venv` and activate it with `.\.venv\Scripts\Activate.ps1`. The installed PowerShell profile also provides `ca` to create or activate a project environment and `caz <project>` to jump to a project with zoxide and activate its `.venv`. Use `ca name` for a named environment and `uvenvs` to list them.
+Conda remains available explicitly through `Install-Conda`.
+
+Current dotfiles provide both PowerShell profiles. Setup backs up changed
+profiles, preserves unrelated all-hosts customizations and creates a seeded
+uv Python 3.12 fallback under `%LOCALAPPDATA%\uv\shell`. It seeds Windows
+Terminal settings only if absent and scopes Git tuning to `~/Research/`.
+Use `balanced` to limit workers for one command or `topcpu 5` to sample load.
+The profile directory also receives Measure-Startup.ps1, New-ResearchEnv.ps1,
+Set-ManualDiscord.ps1 and Repair-SignIn.ps1. The last two are explicit
+maintenance actions. Setup never edits Winlogon or stops Discord.
 
 It also includes the optional webdev/cloud stack from dotfiles:
 

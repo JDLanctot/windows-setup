@@ -33,7 +33,10 @@ function Test-InstallationState {
                 $paths = @(
                     "$env:USERPROFILE\.starship\starship.toml",
                     "$env:LOCALAPPDATA\nvim\init.lua",
-                    "$PROFILE"
+                    "$PROFILE",
+                    $PROFILE.CurrentUserAllHosts,
+                    "$env:USERPROFILE\.gitconfig-performance",
+                    "$env:LOCALAPPDATA\uv\shell\Scripts\python.exe"
                 )
                 foreach ($path in $paths) {
                     if (-not (Test-Path $path)) {
@@ -149,22 +152,8 @@ function Test-InstallationState {
             }
 
             "Conda" {
-                # Check both Anaconda and Miniconda paths
-                $anacondaPath = "C:\ProgramData\anaconda3\Scripts\conda.exe"
-                $minicondaPath = "$env:USERPROFILE\Miniconda3\Scripts\conda.exe"
-    
-                if (-not (Test-Path $anacondaPath) -and -not (Test-Path $minicondaPath)) {
-                    Write-Log "Conda command not found" -Level "DEBUG"
-                    return $false
-                }
-    
-                # Check profile initialization
-                if (-not (Test-Path $PROFILE) -or -not (Select-String -Path $PROFILE -Pattern "conda.*initialize" -Quiet)) {
-                    Write-Log "Conda initialization not found in profile" -Level "DEBUG"
-                    return $false
-                }
-    
-                return $true
+                # Conda is optional and no longer runs conda init on startup.
+                return [bool](Get-Command conda.exe -ErrorAction Ignore)
             }
 
             default {

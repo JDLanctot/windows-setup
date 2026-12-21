@@ -62,6 +62,12 @@
             'type'    = 'file'
             'handler' = 'default'
         }
+        'gitperformance' = @{
+            'source'  = '.gitconfig-performance'
+            'target'  = '.gitconfig-performance'
+            'type'    = 'file'
+            'handler' = 'default'
+        }
         'powershell' = @{
             'source'  = '.windows\powershell\profile.ps1'
             'target'  = 'profile.ps1'
