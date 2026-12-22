@@ -130,7 +130,7 @@ function Initialize-Configuration {
                 'nvim' { Join-Path $env:LOCALAPPDATA $pathConfig.target }
                 'flowlauncher' { Join-Path $env:APPDATA $pathConfig.target }
                 'bat' { Join-Path $env:APPDATA $pathConfig.target }
-                'powershell' { $PROFILE }
+                'powershell' { $PROFILE.CurrentUserCurrentHost }
                 default { Join-Path $env:USERPROFILE $pathConfig.target }
             }
 
