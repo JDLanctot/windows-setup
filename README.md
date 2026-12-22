@@ -62,7 +62,9 @@ Optional desktop extras in `Full` include:
 - `Flow Launcher` (Chocolatey `flow-launcher`) plus bundled theme copy to `%APPDATA%\FlowLauncher\Themes\rosepine.xaml`
 - `Zen Browser` (default browser install target in this setup)
 
-VS Code installs now also provision a LaTeX workflow for users who prefer it over Neovim:
+Standard, Full and DataScience install Tectonic and SumatraPDF directly. In Neovim, open a TeX document and use `<leader>lb` for a single VimTeX build or `<leader>lV` to open the PDF at the current source line. Setup makes both executables available on PATH. Minimal omits these tools. Custom offers each separately.
+
+WebDevelopment and JuliaDevelopment also receive both tools through the existing VS Code LaTeX setup:
 
 - installs `Tectonic` into `C:\Program Files\Tectonic` using the official PowerShell drop script and adds it to user `PATH` if needed
 - installs `SumatraPDF` via Chocolatey

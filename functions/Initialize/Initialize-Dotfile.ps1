@@ -105,7 +105,9 @@ function Initialize-Dotfile {
                     if ($Name -eq 'nvim') {
                         $pluginDir = Join-Path $targetPath 'after/plugin'
                         $null = New-Item -ItemType Directory -Path $pluginDir -Force -ErrorAction Stop
-                        Copy-Item -LiteralPath (Join-Path $script:CONFIG_ROOT 'nvim/after/plugin/windows-locale.lua') -Destination $pluginDir -Force -ErrorAction Stop
+                        $pluginSource = Join-Path $script:CONFIG_ROOT 'nvim/after/plugin'
+                        Get-ChildItem -LiteralPath $pluginSource -Filter '*.lua' -File -ErrorAction Stop |
+                            Copy-Item -Destination $pluginDir -Force -ErrorAction Stop
                     }
                     Write-Log "Copied directory $sourcePath to $targetPath" -Level "INFO"
                     $success = $true
