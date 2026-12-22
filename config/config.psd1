@@ -596,7 +596,7 @@
             Parallel = $false
         }
         Standard = @{
-            Groups          = @('Core', 'Shell', 'Development', 'Tools', 'LaTeX')
+            Groups = @('Core', 'Shell', 'Development', 'Tools', 'LaTeX')
             AdditionalSteps = @(
                 @{ Name = "Dotfiles"; Function = "Install-Dotfiles"; Required = $true }
             )

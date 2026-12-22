@@ -137,22 +137,22 @@ Describe 'Windows setup profile orchestration' {
             . "$root/functions/Install/Development/Install-Tectonic.ps1"
             . "$root/functions/Install/Development/Install-SumatraPDF.ps1"
             $dirs = [Collections.Generic.List[string]]::new()
-            function Add-PathEntry { param([string]$PathEntry, [string]$Scope) $dirs.Add($PathEntry) }
-            function RefreshPath {}
-            function Get-Command {
-                param([string]$Name, [string]$CommandType, [string]$ErrorAction)
-                foreach ($dir in $dirs) {
-                    if (Test-Path (Join-Path $dir $Name)) { return @{Source = (Join-Path $dir $Name) } }
-                }
+            function Add-PathEntry {
+                param([string]$PathEntry, [string]$Scope)
+                $Scope | Should -Be 'User'
+                $dirs.Add($PathEntry)
             }
+            function RefreshPath { $env:Path = $dirs -join [IO.Path]::PathSeparator }
             function Invoke-ChocolateyInstall {
                 param([string[]]$InstallArgs)
                 $InstallArgs[0] | Should -Be sumatrapdf
                 $null = New-Item -ItemType Directory "$env:LOCALAPPDATA/SumatraPDF"
                 Set-Content "$env:LOCALAPPDATA/SumatraPDF/SumatraPDF.exe" fixture
             }
+            $oldPath = $env:Path
             $oldProgramFiles = $env:ProgramFiles
             try {
+                $env:Path = $temp
                 $env:ProgramFiles = $temp
                 $null = New-Item -ItemType Directory "$temp/Tectonic"
                 Set-Content "$temp/Tectonic/tectonic.exe" fixture
@@ -160,7 +160,10 @@ Describe 'Windows setup profile orchestration' {
                 Install-SumatraPDF
                 Install-SumatraPDF
                 $dirs.Count | Should -Be 2
-            } finally { $env:ProgramFiles = $oldProgramFiles }
+            } finally {
+                $env:Path = $oldPath
+                $env:ProgramFiles = $oldProgramFiles
+            }
         } $root $TestDrive
         $result | Should -Be @($true, $true, $true)
     }
@@ -318,7 +321,7 @@ Describe 'Windows setup profile orchestration' {
             Initialize-Dotfile nvim $source
         } $source $target 6>$null | Should -BeTrue
         Get-Content "$target/init.lua" | Should -Be '-- upstream config'
-        foreach ($file in 'windows-locale.lua','windows-vimtex.lua') {
+        foreach ($file in 'windows-locale.lua', 'windows-vimtex.lua') {
             (Get-FileHash "$target/after/plugin/$file").Hash |
                 Should -Be (Get-FileHash "$root/config/nvim/after/plugin/$file").Hash
         }
