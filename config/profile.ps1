@@ -128,11 +128,9 @@ if (Get-Command -Name datree -ErrorAction SilentlyContinue) {
         __datree_debug "New WordToComplete: $WordToComplete"
 
 
-        # Check for flag with equal sign
         $IsEqualFlag = ($WordToComplete -Like "--*=*" )
         if ( $IsEqualFlag ) {
             __datree_debug "Completing equal sign flag"
-            # Remove the flag part
             $Flag, $WordToComplete = $WordToComplete.Split("=", 2)
         }
 
@@ -150,7 +148,6 @@ if (Get-Command -Name datree -ErrorAction SilentlyContinue) {
         Invoke-Expression -OutVariable out "$RequestComp" 2>&1 | Out-Null
 
 
-        # get directive from last line
         [int]$Directive = $Out[-1].TrimStart(':')
         if ($Directive -eq "") {
             # There is no directive specified
@@ -190,7 +187,6 @@ if (Get-Command -Name datree -ErrorAction SilentlyContinue) {
 
         $Space = " "
         if (($Directive -band $ShellCompDirectiveNoSpace) -ne 0 ) {
-            # remove the space here
             __datree_debug "ShellCompDirectiveNoSpace is called"
             $Space = ""
         }
@@ -227,7 +223,6 @@ if (Get-Command -Name datree -ErrorAction SilentlyContinue) {
             }
         }
 
-        # Get the current mode
         $Mode = (Get-PSReadLineKeyHandler | Where-Object { $_.Key -eq "Tab" }).Function
         __datree_debug "Mode: $Mode"
 

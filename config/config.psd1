@@ -63,9 +63,9 @@
             'handler' = 'default'
         }
         'gitperformance' = @{
-            'source'  = '.gitconfig-performance'
-            'target'  = '.gitconfig-performance'
-            'type'    = 'file'
+            'source' = '.gitconfig-performance'
+            'target' = '.gitconfig-performance'
+            'type' = 'file'
             'handler' = 'default'
         }
         'powershell' = @{

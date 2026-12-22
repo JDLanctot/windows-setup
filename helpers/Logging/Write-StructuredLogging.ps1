@@ -15,7 +15,7 @@ function Write-StructuredLog {
         MachineName = $env:COMPUTERNAME
         Username = $env:USERNAME
         ProcessId = $PID
-        SessionId = $INSTALLATION_STATE.SessionId  # Add this to your initial state
+        SessionId = $INSTALLATION_STATE.SessionId
     }
 
     # Create logs directory if it doesn't exist

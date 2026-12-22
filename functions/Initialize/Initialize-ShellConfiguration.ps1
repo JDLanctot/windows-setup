@@ -1,5 +1,6 @@
-function Initialize-ShellDefaults {
+function Initialize-ShellConfiguration {
     [CmdletBinding()]
+    [OutputType([void])]
     param(
         [Parameter(Mandatory)][string]$SourceDir,
         [Parameter(Mandatory)][string]$TargetDir
@@ -39,7 +40,7 @@ function Initialize-ShellDefaults {
         (Test-Path -LiteralPath $settings) -and !(Test-Path -LiteralPath "$terminal\settings.json")) {
         Copy-Item -LiteralPath $settings -Destination $terminal
     }
-    foreach ($name in 'Measure-Startup.ps1','New-ResearchEnv.ps1','Set-ManualDiscord.ps1','Repair-SignIn.ps1') {
+    foreach ($name in 'Measure-Startup.ps1', 'New-ResearchEnv.ps1', 'Set-ManualDiscord.ps1', 'Repair-SignIn.ps1') {
         $tool = Join-Path $SourceDir $name
         if (Test-Path -LiteralPath $tool) { Copy-Item -LiteralPath $tool -Destination $TargetDir -Force }
     }

@@ -55,8 +55,8 @@ foreach ($pathName in $paths.Keys) {
 
 # Load classes first (order matters!)
 $classFiles = [ordered]@{
-    'ComponentState.ps1' = $true  # Load first
-    'StateManager.ps1' = $true  # Load second
+    'ComponentState.ps1' = $true
+    'StateManager.ps1' = $true
     'WindowsSetupConfig.ps1' = $false
     'InstallationState.ps1' = $false
     'InstallationStep.ps1' = $false

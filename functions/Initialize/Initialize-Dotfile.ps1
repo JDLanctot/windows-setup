@@ -130,7 +130,7 @@ function Initialize-Dotfile {
                         }
                     }
                     if ($Name -eq 'powershell' -and (Test-Path -LiteralPath (Join-Path (Split-Path $sourcePath) 'all-hosts.ps1'))) {
-                        Initialize-ShellDefaults -SourceDir (Split-Path $sourcePath) -TargetDir $targetParent
+                        Initialize-ShellConfiguration -SourceDir (Split-Path $sourcePath) -TargetDir $targetParent
                     }
                     elseif ($Name -eq 'powershell') {
                         # Compatibility with older dotfiles checkouts.

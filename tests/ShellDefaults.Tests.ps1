@@ -1,19 +1,20 @@
 Describe 'PowerShell and Git defaults in isolated destinations' {
     BeforeAll {
         $root = Split-Path $PSScriptRoot
-        . "$root/functions/Initialize/Initialize-ShellDefaults.ps1"
+        . "$root/functions/Initialize/Initialize-ShellConfiguration.ps1"
         . "$root/functions/Initialize/Initialize-Dotfile.ps1"
-        function Write-Log { param($Message, $Level) }
-        $originalLocal = $env:LOCALAPPDATA
-        $originalGit = $env:GIT_CONFIG_GLOBAL
+        . "$root/helpers/Logging/Write-Log.ps1"
+        Mock Write-Log {}
+        $script:originalLocal = $env:LOCALAPPDATA
+        $script:originalGit = $env:GIT_CONFIG_GLOBAL
         $env:LOCALAPPDATA = $TestDrive
         $env:GIT_CONFIG_GLOBAL = "$TestDrive/global.gitconfig"
-        $script:Config = @{ConfigurationHandlers=@{default=@{CopyMode='file'}}}
+        $script:Config = @{ ConfigurationHandlers = @{ default = @{ CopyMode = 'file' } } }
         $source = New-Item -ItemType Directory "$TestDrive/source"
         $target = New-Item -ItemType Directory "$TestDrive/destination with spaces"
         $script:CONFIG_PATHS = @{
-            powershell=@{source='console.ps1';target="$target/Microsoft.PowerShell_profile.ps1";type='file';handler='default'}
-            gitperformance=@{source='.gitconfig-performance';target="$target/.gitconfig-performance";type='file';handler='default'}
+            powershell = @{ source = 'console.ps1'; target = "$target/Microsoft.PowerShell_profile.ps1"; type = 'file'; handler = 'default' }
+            gitperformance = @{ source = '.gitconfig-performance'; target = "$target/.gitconfig-performance"; type = 'file'; handler = 'default' }
         }
         Set-Content "$source/console.ps1" '# console'
         Set-Content "$source/all-hosts.ps1" '# all hosts'
@@ -25,8 +26,8 @@ Describe 'PowerShell and Git defaults in isolated destinations' {
         }
     }
     AfterAll {
-        $env:LOCALAPPDATA = $originalLocal
-        $env:GIT_CONFIG_GLOBAL = $originalGit
+        $env:LOCALAPPDATA = $script:originalLocal
+        $env:GIT_CONFIG_GLOBAL = $script:originalGit
     }
     It 'preserves other host customizations and installs the new profiles once' {
         Set-Content "$target/profile.ps1" @(
