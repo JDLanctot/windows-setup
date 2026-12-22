@@ -26,9 +26,9 @@ Describe 'Windows setup profile orchestration' {
     }
     It 'finishes <profile> with all expected components exactly once' -ForEach @(
         @{profile='Minimal'; groups=@('Core')}
-        @{profile='Standard'; groups=@('Core','Shell','Development','Tools')}
-        @{profile='Full'; groups=@('Core','Shell','Development','Tools','Optional','DeepLearning','WebDev','JuliaDev')}
-        @{profile='DataScience'; groups=@('Core','DeepLearning')}
+        @{profile='Standard'; groups=@('Core','Shell','Development','Tools','LaTeX')}
+        @{profile='Full'; groups=@('Core','Shell','Development','Tools','LaTeX','Optional','DeepLearning','WebDev','JuliaDev')}
+        @{profile='DataScience'; groups=@('Core','Development','DeepLearning','LaTeX')}
         @{profile='WebDevelopment'; groups=@('Core','WebDev')}
         @{profile='JuliaDevelopment'; groups=@('Core','JuliaDev')}
     ) {
@@ -41,6 +41,10 @@ Describe 'Windows setup profile orchestration' {
         if ($profile -ne 'Minimal') { $result.Successful[-1] | Should -Be Dotfiles }
         if ($profile -in 'Standard','Full') {
             foreach ($tool in 'OpenCode','Rtk','GitHubCli','Jq','Uv') { $result.Successful | Should -Contain $tool }
+        }
+        if ($profile -in 'Standard','Full','DataScience') {
+            $result.Successful | Should -Contain 'Tectonic'
+            $result.Successful | Should -Contain 'SumatraPDF'
         }
         if ($profile -eq 'DataScience') { $result.Successful | Should -Contain Uv }
         $result.Successful | Should -Not -Contain Conda
@@ -125,6 +129,40 @@ Describe 'Windows setup profile orchestration' {
         $result | Should -Be @($true,$true)
         $calls.Count | Should -Be 1
         $calls[0] | Should -Be "install --id $package --exact --source winget --accept-source-agreements --accept-package-agreements"
+    }
+
+    It 'makes an existing Tectonic install and a fresh SumatraPDF install available on PATH' {
+        $result = & $module {
+            param($root,$temp)
+            . "$root/functions/Install/Development/Install-Tectonic.ps1"
+            . "$root/functions/Install/Development/Install-SumatraPDF.ps1"
+            $dirs = [Collections.Generic.List[string]]::new()
+            function Add-PathEntry { param($PathEntry,$Scope) $dirs.Add($PathEntry) }
+            function RefreshPath {}
+            function Get-Command {
+                param($Name,$CommandType,$ErrorAction)
+                foreach ($dir in $dirs) {
+                    if (Test-Path (Join-Path $dir $Name)) { return @{Source=(Join-Path $dir $Name)} }
+                }
+            }
+            function Invoke-ChocolateyInstall {
+                param($InstallArgs)
+                $InstallArgs[0] | Should -Be sumatrapdf
+                $null = New-Item -ItemType Directory "$env:LOCALAPPDATA/SumatraPDF"
+                Set-Content "$env:LOCALAPPDATA/SumatraPDF/SumatraPDF.exe" fixture
+            }
+            $oldProgramFiles = $env:ProgramFiles
+            try {
+                $env:ProgramFiles = $temp
+                $null = New-Item -ItemType Directory "$temp/Tectonic"
+                Set-Content "$temp/Tectonic/tectonic.exe" fixture
+                Install-Tectonic
+                Install-SumatraPDF
+                Install-SumatraPDF
+                $dirs.Count | Should -Be 2
+            } finally { $env:ProgramFiles = $oldProgramFiles }
+        } $root $TestDrive
+        $result | Should -Be @($true,$true,$true)
     }
 
     It 'runs a script-block post-install task before verifying the configured path' {
@@ -269,7 +307,7 @@ Describe 'Windows setup profile orchestration' {
         @(Select-String -Path $target -Pattern 'uv-profile.ps1').Count | Should -Be 1
     }
 
-    It 'installs the Windows locale fix alongside the upstream Neovim config' {
+    It 'installs the Windows locale and PDF viewer settings alongside the upstream Neovim config' {
         $source = New-Item -ItemType Directory "$TestDrive/nvim-source"
         $null = New-Item -ItemType Directory "$source/nvim"
         Set-Content "$source/nvim/init.lua" '-- upstream config'
@@ -280,8 +318,10 @@ Describe 'Windows setup profile orchestration' {
             Initialize-Dotfile nvim $source
         } $source $target 6>$null | Should -BeTrue
         Get-Content "$target/init.lua" | Should -Be '-- upstream config'
-        (Get-FileHash "$target/after/plugin/windows-locale.lua").Hash |
-            Should -Be (Get-FileHash "$root/config/nvim/after/plugin/windows-locale.lua").Hash
+        foreach ($file in 'windows-locale.lua','windows-vimtex.lua') {
+            (Get-FileHash "$target/after/plugin/$file").Hash |
+                Should -Be (Get-FileHash "$root/config/nvim/after/plugin/$file").Hash
+        }
     }
 
     It 'copies dotfiles using a temporary source and destination' {

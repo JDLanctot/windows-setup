@@ -31,24 +31,6 @@ function Get-VSCodeExecutablePath {
     return $null
 }
 
-function Get-SumatraPDFExecutablePath {
-    [CmdletBinding()]
-    param()
-
-    $knownPaths = @(
-        "$env:ProgramFiles\SumatraPDF\SumatraPDF.exe",
-        "$env:LocalAppData\SumatraPDF\SumatraPDF.exe"
-    )
-
-    foreach ($path in $knownPaths) {
-        if (Test-Path $path) {
-            return $path
-        }
-    }
-
-    return $null
-}
-
 function Set-KeyValueConfigLine {
     [CmdletBinding()]
     param(
@@ -105,65 +87,6 @@ function ConvertFrom-JsonC {
     }
 
     return ConvertFrom-Json -InputObject $sanitizedContent -AsHashtable
-}
-
-function Install-Tectonic {
-    [CmdletBinding()]
-    param()
-
-    try {
-        $tectonicDir = 'C:\Program Files\Tectonic'
-        $tectonicExe = Join-Path $tectonicDir 'tectonic.exe'
-
-        if (-not (Test-Path $tectonicDir)) {
-            New-Item -ItemType Directory -Path $tectonicDir -Force | Out-Null
-        }
-
-        if (-not (Test-Path $tectonicExe) -and -not (Get-Command -Name tectonic -ErrorAction SilentlyContinue)) {
-            Write-ColorOutput 'Installing Tectonic...' 'Status'
-            Push-Location $tectonicDir
-            try {
-                [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072
-                Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://drop-ps1.fullyjustified.net'))
-            }
-            finally {
-                Pop-Location
-            }
-        }
-
-        if (Add-PathEntry -PathEntry $tectonicDir -Scope 'User') {
-            RefreshPath
-        }
-
-        return ($null -ne (Get-Command -Name tectonic -ErrorAction SilentlyContinue)) -or (Test-Path $tectonicExe)
-    }
-    catch {
-        if ($_.Exception.Data.Contains('InstallerRestart')) { throw }
-        Write-ColorOutput "Failed to install Tectonic: $_" 'Error'
-        return $false
-    }
-}
-
-function Install-SumatraPDF {
-    [CmdletBinding()]
-    param()
-
-    try {
-        if (Get-SumatraPDFExecutablePath) {
-            Write-ColorOutput 'SumatraPDF is already installed' 'Status'
-            return $true
-        }
-
-        Write-ColorOutput 'Installing SumatraPDF...' 'Status'
-        Invoke-ChocolateyInstall -InstallArgs @('sumatrapdf', '--yes', '--no-progress')
-
-        return $null -ne (Get-SumatraPDFExecutablePath)
-    }
-    catch {
-        if ($_.Exception.Data.Contains('InstallerRestart')) { throw }
-        Write-ColorOutput "Failed to install SumatraPDF: $_" 'Error'
-        return $false
-    }
 }
 
 function Install-VSCodeExtension {

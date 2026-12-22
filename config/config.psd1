@@ -554,6 +554,14 @@
             )
             Order = 5
         }
+        'LaTeX' = @{
+            Steps = @(
+                @{ Name = "Tectonic"; Function = "Install-Tectonic"; Required = $true }
+                @{ Name = "SumatraPDF"; Function = "Install-SumatraPDF"; Required = $true }
+            )
+            Order = 4
+            Description = "Compile LaTeX and view PDFs"
+        }
         # New bundles
         'DeepLearning' = @{
             Steps = @(
@@ -588,7 +596,7 @@
             Parallel = $false
         }
         Standard = @{
-            Groups          = @('Core', 'Shell', 'Development', 'Tools')
+            Groups          = @('Core', 'Shell', 'Development', 'Tools', 'LaTeX')
             AdditionalSteps = @(
                 @{ Name = "Dotfiles"; Function = "Install-Dotfiles"; Required = $true }
             )
@@ -605,7 +613,7 @@
         # New specialized profiles
         DataScience = @{
             InheritFrom = "Minimal"
-            Groups = @('DeepLearning')
+            Groups = @('Development', 'DeepLearning', 'LaTeX')
             AdditionalSteps = @(
                 @{ Name = "Dotfiles"; Function = "Install-Dotfiles"; Required = $true }
             )
